@@ -1,0 +1,8 @@
+SYNTHETIC DATA - fictional clinic note; not for clinical use.
+SUPPORTING CONSULTATION NOTE
+Patient name: Hugo Alex Santos
+Patient local ID: SYN-P-000177
+Visit date: 2026-05-20
+Background: persistent knee discomfort.
+Purpose: supporting documentation for the separately supplied referral request.
+No treatment changes or clinical instructions are supplied in this fictional note.

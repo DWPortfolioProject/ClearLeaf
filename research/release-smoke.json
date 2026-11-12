@@ -1,0 +1,12 @@
+{
+  "model_tag": "referral-refinement-v2:q4",
+  "model_digest": "5a9669b6b74538b31b8250051ba066b38c24f1e0393c167be96afd299efe21ad",
+  "example_set": "quickstart",
+  "extraction_chunk_chars": 600,
+  "tuned_example_extraction": "PASS",
+  "ocr": "PASS",
+  "streamlit_health": "PASS",
+  "inference_seconds": 10.388,
+  "clinical_accuracy_benchmark": "not rerun",
+  "fresh_physical_PC": "not tested"
+}

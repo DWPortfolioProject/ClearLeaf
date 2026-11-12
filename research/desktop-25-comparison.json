@@ -1,0 +1,1650 @@
+{
+  "same_25_pdfs_and_order": true,
+  "same_policy_and_reference_keys": true,
+  "same_model_digest": true,
+  "before": {
+    "Overall": {
+      "tested": 25,
+      "planned": 25,
+      "completed": 23,
+      "failed": 2,
+      "timeouts": 0,
+      "scanned_tested": 6,
+      "fact_tp": 713,
+      "fact_fp": 22,
+      "fact_fn": 163,
+      "fact_precision": 0.9700680272108844,
+      "fact_recall_including_failed_cases": 0.8139269406392694,
+      "median_attempt_seconds": 27.237,
+      "p95_attempt_seconds": 33.961,
+      "median_success_seconds": 27.313,
+      "false_complete_observed": 0
+    },
+    "Searchable": {
+      "tested": 19,
+      "planned": 19,
+      "completed": 18,
+      "failed": 1,
+      "timeouts": 0,
+      "scanned_tested": 0,
+      "fact_tp": 628,
+      "fact_fp": 13,
+      "fact_fn": 47,
+      "fact_precision": 0.9797191887675507,
+      "fact_recall_including_failed_cases": 0.9303703703703704,
+      "median_attempt_seconds": 27.237,
+      "p95_attempt_seconds": 33.961,
+      "median_success_seconds": 27.275,
+      "false_complete_observed": 0
+    },
+    "Scanned": {
+      "tested": 6,
+      "planned": 6,
+      "completed": 5,
+      "failed": 1,
+      "timeouts": 0,
+      "scanned_tested": 6,
+      "fact_tp": 85,
+      "fact_fp": 9,
+      "fact_fn": 116,
+      "fact_precision": 0.9042553191489362,
+      "fact_recall_including_failed_cases": 0.4228855721393035,
+      "median_attempt_seconds": 20.9205,
+      "p95_attempt_seconds": 35.039,
+      "median_success_seconds": 31.005,
+      "false_complete_observed": 0
+    }
+  },
+  "after": {
+    "Overall": {
+      "tested": 25,
+      "planned": 25,
+      "completed": 25,
+      "failed": 0,
+      "timeouts": 0,
+      "scanned_tested": 6,
+      "fact_tp": 839,
+      "fact_fp": 9,
+      "fact_fn": 37,
+      "fact_precision": 0.9893867924528302,
+      "fact_recall_including_failed_cases": 0.9577625570776256,
+      "median_attempt_seconds": 28.167,
+      "p95_attempt_seconds": 35.19,
+      "median_success_seconds": 28.167,
+      "false_complete_observed": 0
+    },
+    "Searchable": {
+      "tested": 19,
+      "planned": 19,
+      "completed": 19,
+      "failed": 0,
+      "timeouts": 0,
+      "scanned_tested": 0,
+      "fact_tp": 675,
+      "fact_fp": 0,
+      "fact_fn": 0,
+      "fact_precision": 1.0,
+      "fact_recall_including_failed_cases": 1.0,
+      "median_attempt_seconds": 27.699,
+      "p95_attempt_seconds": 32.216,
+      "median_success_seconds": 27.699,
+      "false_complete_observed": 0
+    },
+    "Scanned": {
+      "tested": 6,
+      "planned": 6,
+      "completed": 6,
+      "failed": 0,
+      "timeouts": 0,
+      "scanned_tested": 6,
+      "fact_tp": 164,
+      "fact_fp": 9,
+      "fact_fn": 37,
+      "fact_precision": 0.9479768786127167,
+      "fact_recall_including_failed_cases": 0.8159203980099502,
+      "median_attempt_seconds": 34.782,
+      "p95_attempt_seconds": 36.264,
+      "median_success_seconds": 34.782,
+      "false_complete_observed": 0
+    }
+  },
+  "paired_results": [
+    {
+      "case_id": "P2-01-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\nSource context: Previous photographs are mentioned but not attached"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-07-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-06-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 0,
+        "mismatches": [
+          {
+            "field": "report_inventory",
+            "expected": null,
+            "actual": "Source context: Trial duration and patient-reported response are supplied."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-01-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\nSource context: Reaction to adhesive dressings is explicitly recorded."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-08-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-09-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 0,
+        "mismatches": [
+          {
+            "field": "report_inventory",
+            "expected": null,
+            "actual": "Source context: The report date is different from the referral date."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-04-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-09-025",
+      "format": "Scanned",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 19,
+        "fp": 2,
+        "fn": 4,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 09 025",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-9-25",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake9@example.invalid",
+            "actual": "intake9@exampie. invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake9@example.invalid",
+            "actual": "intakeQ@example. invalid"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 19,
+        "fp": 2,
+        "fn": 4,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 09 025",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-9-25",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake9@example.invalid",
+            "actual": "intake9@exampie.invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake9@example.invalid",
+            "actual": "intakeQ@example.invalid"
+          }
+        ],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-00-006",
+      "format": "Scanned",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 35,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 00 006",
+            "actual": null
+          },
+          {
+            "field": "patient_phone",
+            "expected": "202-555-0106",
+            "actual": null
+          },
+          {
+            "field": "patient_address",
+            "expected": "106 Fictional Way, Example City, ZZ 00000",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-0-6",
+            "actual": null
+          },
+          {
+            "field": "insurance",
+            "expected": "Fictional Health Plan",
+            "actual": null
+          },
+          {
+            "field": "insurance_member_id",
+            "expected": "DEMO-0-6",
+            "actual": null
+          },
+          {
+            "field": "accommodations",
+            "expected": "Interpreter requested; confirm language with patient",
+            "actual": null
+          },
+          {
+            "field": "referring_clinician",
+            "expected": "Dr Synthetic Sender 0",
+            "actual": null
+          },
+          {
+            "field": "referring_organization",
+            "expected": "Example Practice 0",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake0@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "requested_specialty",
+            "expected": "Cardiology",
+            "actual": null
+          },
+          {
+            "field": "requested_service",
+            "expected": "Please review the significance of the enclosed historical ECG report.",
+            "actual": null
+          },
+          {
+            "field": "referral_date",
+            "expected": "2026-09-14",
+            "actual": null
+          },
+          {
+            "field": "requested_priority",
+            "expected": "Routine",
+            "actual": null
+          },
+          {
+            "field": "referrer_phone",
+            "expected": "202-555-0190",
+            "actual": null
+          },
+          {
+            "field": "referrer_fax",
+            "expected": "202-555-0191",
+            "actual": null
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake0@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinician",
+            "expected": "Dr Example Recipient",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinic",
+            "expected": "Example Cardiology Clinic",
+            "actual": null
+          },
+          {
+            "field": "presenting_complaint",
+            "expected": "Please review the significance of the enclosed historical ECG report.",
+            "actual": null
+          },
+          {
+            "field": "symptom_duration",
+            "expected": "Six weeks",
+            "actual": null
+          },
+          {
+            "field": "symptom_severity",
+            "expected": "Documented as intermittent",
+            "actual": null
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "allergies",
+            "expected": "Example drug B — documented rash",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 20,
+        "fp": 2,
+        "fn": 15,
+        "mismatches": [
+          {
+            "field": "referrer_contact",
+            "expected": "intake0@example.invalid",
+            "actual": "intakeO@example.invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake0@example.invalid",
+            "actual": "intakeO@example.invalid"
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "allergies",
+            "expected": "Example drug B — documented rash",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-06-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\nSource context: Laterality differs in an old report and requires source review."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-03-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": "2026-09-01: Example medication A 2.5 mg orally once daily\nA scanned medication list contains a wrapped dose line."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-04-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": "Occupation: fictional office worker\nSmoking history is recorded with a cessation date"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-07-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-02-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-05-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\nSource context: Insulin history is documented without a current dose"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-00-000",
+      "format": "Searchable",
+      "before_error": "ValueError: Invalid extraction after repair: Unsupported value for requested_service.",
+      "after_error": null,
+      "before_score": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 36,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 00 000",
+            "actual": null
+          },
+          {
+            "field": "patient_dob",
+            "expected": "1976-04-18",
+            "actual": null
+          },
+          {
+            "field": "patient_phone",
+            "expected": "202-555-0100",
+            "actual": null
+          },
+          {
+            "field": "patient_address",
+            "expected": "100 Fictional Way, Example City, ZZ 00000",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-0-0",
+            "actual": null
+          },
+          {
+            "field": "insurance",
+            "expected": "Fictional Health Plan",
+            "actual": null
+          },
+          {
+            "field": "insurance_member_id",
+            "expected": "DEMO-0-0",
+            "actual": null
+          },
+          {
+            "field": "accommodations",
+            "expected": "Interpreter requested; confirm language with patient",
+            "actual": null
+          },
+          {
+            "field": "referring_clinician",
+            "expected": "Dr Synthetic Sender 0",
+            "actual": null
+          },
+          {
+            "field": "referring_organization",
+            "expected": "Example Practice 0",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake0@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "requested_specialty",
+            "expected": "Cardiology",
+            "actual": null
+          },
+          {
+            "field": "requested_service",
+            "expected": "Palpitations after coffee for six weeks; please characterize the documented episodes.",
+            "actual": null
+          },
+          {
+            "field": "referral_date",
+            "expected": "2026-09-14",
+            "actual": null
+          },
+          {
+            "field": "requested_priority",
+            "expected": "Routine",
+            "actual": null
+          },
+          {
+            "field": "referrer_phone",
+            "expected": "202-555-0190",
+            "actual": null
+          },
+          {
+            "field": "referrer_fax",
+            "expected": "202-555-0191",
+            "actual": null
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake0@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinician",
+            "expected": "Dr Example Recipient",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinic",
+            "expected": "Example Cardiology Clinic",
+            "actual": null
+          },
+          {
+            "field": "presenting_complaint",
+            "expected": "Palpitations after coffee for six weeks; please characterize the documented episodes.",
+            "actual": null
+          },
+          {
+            "field": "symptom_duration",
+            "expected": "Six weeks",
+            "actual": null
+          },
+          {
+            "field": "symptom_severity",
+            "expected": "Documented as intermittent",
+            "actual": null
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "allergies",
+            "expected": "Example drug B — documented rash",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-08-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": "Family history reviewed; no additional details supplied\nnegative"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-08-024",
+      "format": "Scanned",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 3,
+        "fn": 3,
+        "mismatches": [
+          {
+            "field": "referrer_contact",
+            "expected": "intake8@example.invalid",
+            "actual": "intake8@example. invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake8@example.invalid",
+            "actual": "intake8@example. invalid"
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5—5.1 mmol/L"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5—5.1 mmol/L"
+          }
+        ],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-02-018",
+      "format": "Scanned",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 32,
+        "fp": 4,
+        "fn": 4,
+        "mismatches": [
+          {
+            "field": "referrer_contact",
+            "expected": "intake2@example.invalid",
+            "actual": "intake2@example. invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake2@example.invalid",
+            "actual": "intake2@example. invalid"
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\n2025-04-01: Example analyte 3.8 mmol/L\nSource context: Laboratory units differ between historical and recent reports."
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L; 2025-04-01: Example analyte 3.8 mmol/L",
+            "actual": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5—-5.1 mmol/L;"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L; 2025-04-01: Example analyte 3.8 mmol/L",
+            "actual": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5—-5.1 mmol/L; 2025-04-01: Example analyte 3.8 mmol/L"
+          }
+        ],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-05-006",
+      "format": "Scanned",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 35,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 05 006",
+            "actual": null
+          },
+          {
+            "field": "patient_phone",
+            "expected": "202-555-0156",
+            "actual": null
+          },
+          {
+            "field": "patient_address",
+            "expected": "106 Fictional Way, Example City, ZZ 00000",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-5-6",
+            "actual": null
+          },
+          {
+            "field": "insurance",
+            "expected": "Fictional Health Plan",
+            "actual": null
+          },
+          {
+            "field": "insurance_member_id",
+            "expected": "DEMO-5-6",
+            "actual": null
+          },
+          {
+            "field": "accommodations",
+            "expected": "Interpreter requested; confirm language with patient",
+            "actual": null
+          },
+          {
+            "field": "referring_clinician",
+            "expected": "Dr Synthetic Sender 5",
+            "actual": null
+          },
+          {
+            "field": "referring_organization",
+            "expected": "Example Practice 5",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake5@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "requested_specialty",
+            "expected": "Endocrinology",
+            "actual": null
+          },
+          {
+            "field": "requested_service",
+            "expected": "Consultation on an existing diabetes management question.",
+            "actual": null
+          },
+          {
+            "field": "referral_date",
+            "expected": "2026-09-14",
+            "actual": null
+          },
+          {
+            "field": "requested_priority",
+            "expected": "Routine",
+            "actual": null
+          },
+          {
+            "field": "referrer_phone",
+            "expected": "202-555-0190",
+            "actual": null
+          },
+          {
+            "field": "referrer_fax",
+            "expected": "202-555-0191",
+            "actual": null
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake5@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinician",
+            "expected": "Dr Example Recipient",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinic",
+            "expected": "Example Endocrinology Clinic",
+            "actual": null
+          },
+          {
+            "field": "presenting_complaint",
+            "expected": "Consultation on an existing diabetes management question.",
+            "actual": null
+          },
+          {
+            "field": "symptom_duration",
+            "expected": "Six weeks",
+            "actual": null
+          },
+          {
+            "field": "symptom_severity",
+            "expected": "Documented as intermittent",
+            "actual": null
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "allergies",
+            "expected": "Example drug B — documented rash",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 20,
+        "fp": 2,
+        "fn": 15,
+        "mismatches": [
+          {
+            "field": "referrer_contact",
+            "expected": "intake5@example.invalid",
+            "actual": "intakes@example.invalid"
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake5@example.invalid",
+            "actual": "intakeS@example.invalid"
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "allergies",
+            "expected": "Example drug B — documented rash",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-09-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": "2026-09-01: Example medication A 2.5 mg orally once daily\nCurrent and previously stopped medications are separated."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-05-000",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 35,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": "2026-09-10: Findings described by referring clinician; see original note\nSource context: Two values use different units and must remain separate."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 36,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-00-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": "2026-09-01: Example medication A 2.5 mg orally once daily\nNo current cardiac medication is documented."
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-03-001",
+      "format": "Searchable",
+      "before_error": null,
+      "after_error": null,
+      "before_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": "Family history reviewed; no additional details supplied\ndenies similar symptoms"
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 0,
+        "mismatches": [],
+        "false_complete": false
+      }
+    },
+    {
+      "case_id": "P2-06-012",
+      "format": "Scanned",
+      "before_error": "ValueError: Invalid extraction after repair: Unsupported value for patient_phone.",
+      "after_error": null,
+      "before_score": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 35,
+        "mismatches": [
+          {
+            "field": "patient_name",
+            "expected": "Synthetic Person 06 012",
+            "actual": null
+          },
+          {
+            "field": "patient_dob",
+            "expected": "1976-04-18",
+            "actual": null
+          },
+          {
+            "field": "patient_phone",
+            "expected": "202-555-0112",
+            "actual": null
+          },
+          {
+            "field": "patient_address",
+            "expected": "112 Fictional Way, Example City, ZZ 00000",
+            "actual": null
+          },
+          {
+            "field": "patient_local_id",
+            "expected": "PILOT-6-12",
+            "actual": null
+          },
+          {
+            "field": "insurance",
+            "expected": "Fictional Health Plan",
+            "actual": null
+          },
+          {
+            "field": "insurance_member_id",
+            "expected": "DEMO-6-12",
+            "actual": null
+          },
+          {
+            "field": "accommodations",
+            "expected": "Interpreter requested; confirm language with patient",
+            "actual": null
+          },
+          {
+            "field": "referring_clinician",
+            "expected": "Dr Synthetic Sender 6",
+            "actual": null
+          },
+          {
+            "field": "referring_organization",
+            "expected": "Example Practice 6",
+            "actual": null
+          },
+          {
+            "field": "referrer_contact",
+            "expected": "intake6@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "requested_specialty",
+            "expected": "Orthopedics",
+            "actual": null
+          },
+          {
+            "field": "requested_service",
+            "expected": "Review persistent hip discomfort with a requested imaging report.",
+            "actual": null
+          },
+          {
+            "field": "referral_date",
+            "expected": "2026-09-14",
+            "actual": null
+          },
+          {
+            "field": "requested_priority",
+            "expected": "Routine",
+            "actual": null
+          },
+          {
+            "field": "referrer_phone",
+            "expected": "202-555-0190",
+            "actual": null
+          },
+          {
+            "field": "referrer_fax",
+            "expected": "202-555-0191",
+            "actual": null
+          },
+          {
+            "field": "referrer_email",
+            "expected": "intake6@example.invalid",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinician",
+            "expected": "Dr Example Recipient",
+            "actual": null
+          },
+          {
+            "field": "receiving_clinic",
+            "expected": "Example Orthopedics Clinic",
+            "actual": null
+          },
+          {
+            "field": "presenting_complaint",
+            "expected": "Review persistent hip discomfort with a requested imaging report.",
+            "actual": null
+          },
+          {
+            "field": "symptom_duration",
+            "expected": "Six weeks",
+            "actual": null
+          },
+          {
+            "field": "symptom_severity",
+            "expected": "Documented as intermittent",
+            "actual": null
+          },
+          {
+            "field": "medical_history",
+            "expected": "Prior primary care assessment on 2026-08-01",
+            "actual": null
+          },
+          {
+            "field": "surgical_history",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "family_history",
+            "expected": "Family history reviewed; no additional details supplied",
+            "actual": null
+          },
+          {
+            "field": "social_history",
+            "expected": "Occupation: fictional office worker",
+            "actual": null
+          },
+          {
+            "field": "medications",
+            "expected": "2026-09-01: Example medication A 2.5 mg orally once daily",
+            "actual": null
+          },
+          {
+            "field": "otc_medications",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "previous_treatments",
+            "expected": "2026-07-01: Documented physiotherapy trial; patient reported no improvement",
+            "actual": null
+          },
+          {
+            "field": "adverse_reactions",
+            "expected": "None reported",
+            "actual": null
+          },
+          {
+            "field": "examination_findings",
+            "expected": "2026-09-10: Findings described by referring clinician; see original note",
+            "actual": null
+          },
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": null
+          },
+          {
+            "field": "imaging_results",
+            "expected": "2026-06-10: Prior report summarized by sender; actual report not supplied",
+            "actual": null
+          },
+          {
+            "field": "diagnostic_results",
+            "expected": "2026-08-12: Example diagnostic measurement 12.0 units",
+            "actual": null
+          }
+        ],
+        "false_complete": false
+      },
+      "after_score": {
+        "tp": 34,
+        "fp": 1,
+        "fn": 1,
+        "mismatches": [
+          {
+            "field": "laboratory_results",
+            "expected": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5–5.1 mmol/L",
+            "actual": "2026-09-02: Example analyte 4.2 mmol/L; reference range 3.5-5.1 mmol/L"
+          }
+        ],
+        "false_complete": false
+      }
+    }
+  ],
+  "scope": "Regression comparison on the same development cases used to diagnose fixes; not independent or raw-model accuracy."
+}

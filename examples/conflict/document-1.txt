@@ -1,0 +1,45 @@
+SYNTHETIC DATA - fictional patient and organizations; not for clinical use.
+REFERRAL LETTER
+Demo Outpatient Network (fictional)
+
+Referring clinician
+  Dr. Maya Duarte
+Referring organization
+  Fictional River Primary Care 18
+Direct referral contact
+  referrals@practice-18.example.invalid
+Referral date
+  2026-05-20
+
+Requested specialty
+  Orthopedics
+Requested service / question
+  Please arrange an initial specialist assessment addressing persistent knee discomfort.
+Sender-requested priority
+  routine
+Attachment checklist
+  recent clinic note
+
+Clinical context supplied by sender
+  persistent knee discomfort.
+Reported duration
+  six months.
+Please return the consultation summary to the referring practice.
+
+Patient name
+  Hugo Alex Santos
+Date of birth
+  2004-01-25
+Patient local ID
+  SYN-P-000177
+Patient telephone
+  202-555-0177
+Home address
+  277 Simulation Lane, Fictional City, ZZ 00000
+
+Administrative transmission only. Clinical priority requires staff review.
+END OF SYNTHETIC REFERRAL
+
+Demographic addendum (not marked as a correction):
+Patient name: Hugo Alex Santos
+Date of birth: 2004-02-01

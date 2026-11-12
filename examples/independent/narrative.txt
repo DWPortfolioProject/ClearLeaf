@@ -1,0 +1,6 @@
+Synthetic narrative test — all details are fictional.
+
+Dear Dermatology intake,
+I am Dr. Casey Example at Fictional Bay Practice. I request a routine consultation for Alex Demonstration, born 14 February 1975, to review a previously documented concern. The patient's own telephone is 202-555-0184 and local identifier is DEMO-025. Please contact referrals@bay.example.invalid with administrative questions. This request is dated 2026-10-02. No supporting clinic note is included in this packet.
+
+This case tests narrative extraction. It is not a clinical instruction.

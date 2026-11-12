@@ -1,0 +1,15 @@
+SYNTHETIC EXAMPLE — independently authored for software testing.
+To the Cardiology intake team:
+Please arrange a consultation for fictional patient Morgan Sample about a previously documented follow-up recommendation.
+Patient name: Morgan Sample
+Date of birth: 1982-07-19
+Patient local ID: DEMO-024
+Patient telephone: 202-555-0142
+Referring clinician: Dr. Robin Example
+Referring organization: Fictional Harbour Practice
+Direct referral contact: intake@harbour.example.invalid
+Requested specialty: Cardiology
+Requested service: Consultation about a previously documented follow-up recommendation.
+Referral date: 2026-10-01
+Sender-requested priority: routine
+The attached visit note belongs to the same fictional patient.

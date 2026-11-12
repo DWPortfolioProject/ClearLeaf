@@ -1,0 +1,3 @@
+SYNTHETIC REFERRAL
+Patient name: Synthetic Example
+Patient dob: 1980-01-23

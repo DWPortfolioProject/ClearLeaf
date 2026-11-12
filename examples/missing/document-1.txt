@@ -1,0 +1,26 @@
+SYNTHETIC DATA - fictional patient and organizations; not for clinical use.
+CONSULT REQUEST
+Demo Outpatient Network (fictional)
+
+Patient name: Celia Sam Laurent
+Date of birth: 11/14/1990
+Patient local ID: SYN-P-000118
+Patient telephone: [not supplied]
+Home address: 218 Simulation Lane, Fictional City, ZZ 00000
+
+Requested specialty: Cardiology
+Requested service / question: Consultation requested regarding intermittent palpitations; please advise the referring practice.
+Sender-requested priority: routine
+Attachment checklist: recent clinic note
+
+Clinical context supplied by sender: intermittent palpitations.
+Reported duration: approximately two months.
+This message replaces no earlier clinical orders; it is an administrative referral request.
+
+Referring clinician: Dr. Ravi Dubois
+Referring organization: Fictional Summit Primary Care 19
+Direct referral contact: referrals@practice-19.example.invalid
+Referral date: 2026-05-13
+
+Administrative transmission only. Clinical priority requires staff review.
+END OF SYNTHETIC REFERRAL

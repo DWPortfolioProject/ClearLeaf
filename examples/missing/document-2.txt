@@ -1,0 +1,8 @@
+SYNTHETIC DATA - fictional clinic note; not for clinical use.
+RECENT CLINIC NOTE
+Patient name: Celia Sam Laurent
+Patient local ID: SYN-P-000118
+Visit date: 2026-05-13
+Background: intermittent palpitations.
+Purpose: supporting documentation for the separately supplied referral request.
+No treatment changes or clinical instructions are supplied in this fictional note.

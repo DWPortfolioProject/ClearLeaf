@@ -1,0 +1,7 @@
+SYNTHETIC EXAMPLE — not a real clinical record.
+CLINIC NOTE
+Patient name: Morgan Sample
+Patient local ID: DEMO-024
+Visit date: 2026-09-30
+This fictional note supplies background for an administrative demonstration.
+No diagnosis or treatment recommendation is provided.

@@ -1,0 +1,26 @@
+SYNTHETIC DATA - fictional patient and organizations; not for clinical use.
+SPECIALIST CONSULTATION REQUEST
+Demo Outpatient Network (fictional)
+
+Patient name: Ada Reese Rowan
+Date of birth: 04 Jan 1996
+Patient local ID: SYN-P-000581
+Patient telephone: 202-555-0181
+Home address: 681 Simulation Lane, Fictional City, ZZ 00000
+
+Requested specialty: Orthopedics
+Requested service / question: Requesting a specialist review of a prior musculoskeletal injury and a consultation letter.
+Sender-requested priority: expedited
+Attachment checklist: recent clinic note
+
+Clinical context supplied by sender: a prior musculoskeletal injury.
+Reported duration: approximately two months.
+The referring practice would appreciate confirmation of receipt.
+
+Referring clinician: Dr. Sana Brooks
+Referring organization: Fictional Dawn Primary Care 2
+Direct referral contact: referrals@practice-02.example.invalid
+Referral date: 2026-07-11
+
+Administrative transmission only. Clinical priority requires staff review.
+END OF SYNTHETIC REFERRAL

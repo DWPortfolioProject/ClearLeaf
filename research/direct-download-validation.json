@@ -1,0 +1,12 @@
+{
+  "local_full_q4_http_download": "PASS",
+  "checksum_verified": true,
+  "original_manifest_preserved": true,
+  "model_bytes": 5027783680,
+  "public_huggingface_download": "PASS",
+  "published": false,
+  "tests_passed": 60,
+  "model_sha256": "8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde",
+  "public_revision": "6d0a231600b548f9ea1a9d4bd6bc5df9399756df",
+  "documentation_files_verified": true
+}
