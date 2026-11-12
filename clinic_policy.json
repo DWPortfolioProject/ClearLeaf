@@ -1,0 +1,102 @@
+{
+  "policy_version": "pilot-admin-v2",
+  "status": "Synthetic/de-identified office pilot checklist. Administrative completeness only; all cases require staff review.",
+  "network": "Demo Outpatient Network (fictional)",
+  "required_referral_fields": [
+    "patient_name",
+    "patient_dob",
+    "patient_phone",
+    "referring_clinician",
+    "referring_organization",
+    "referrer_contact",
+    "requested_specialty",
+    "requested_service",
+    "referral_date"
+  ],
+  "required_attachment": "Patient-matched supporting clinic note is recommended; required only when require_matching_note is enabled.",
+  "optional_fields": [
+    "patient_address",
+    "patient_local_id",
+    "requested_priority"
+  ],
+  "specialty_directory": [
+    {
+      "clinic_id": "C01",
+      "specialty": "Cardiology",
+      "clinic_name": "Fictional Cardiology Clinic",
+      "routing_queue": "demo-c01-staff-review"
+    },
+    {
+      "clinic_id": "C02",
+      "specialty": "Dermatology",
+      "clinic_name": "Fictional Dermatology Clinic",
+      "routing_queue": "demo-c02-staff-review"
+    },
+    {
+      "clinic_id": "C03",
+      "specialty": "Gastroenterology",
+      "clinic_name": "Fictional Gastroenterology Clinic",
+      "routing_queue": "demo-c03-staff-review"
+    },
+    {
+      "clinic_id": "C04",
+      "specialty": "Neurology",
+      "clinic_name": "Fictional Neurology Clinic",
+      "routing_queue": "demo-c04-staff-review"
+    },
+    {
+      "clinic_id": "C05",
+      "specialty": "Pulmonology",
+      "clinic_name": "Fictional Pulmonology Clinic",
+      "routing_queue": "demo-c05-staff-review"
+    },
+    {
+      "clinic_id": "C06",
+      "specialty": "Endocrinology",
+      "clinic_name": "Fictional Endocrinology Clinic",
+      "routing_queue": "demo-c06-staff-review"
+    },
+    {
+      "clinic_id": "C07",
+      "specialty": "Orthopedics",
+      "clinic_name": "Fictional Orthopedics Clinic",
+      "routing_queue": "demo-c07-staff-review"
+    },
+    {
+      "clinic_id": "C08",
+      "specialty": "Nephrology",
+      "clinic_name": "Fictional Nephrology Clinic",
+      "routing_queue": "demo-c08-staff-review"
+    },
+    {
+      "clinic_id": "C09",
+      "specialty": "Rheumatology",
+      "clinic_name": "Fictional Rheumatology Clinic",
+      "routing_queue": "demo-c09-staff-review"
+    },
+    {
+      "clinic_id": "C10",
+      "specialty": "Urology",
+      "clinic_name": "Fictional Urology Clinic",
+      "routing_queue": "demo-c10-staff-review"
+    }
+  ],
+  "missing_values": "Use null for missing, cut-off, or unresolved conflicting fields. Do not infer absent contact details, DOB, consultation purpose, or clinical priority.",
+  "conflicts": "Preserve all observed candidates and evidence. An unmarked addendum does not supersede earlier content. Route unresolved identity/destination conflicts to staff.",
+  "priority": "Routine and expedited are the sender's words only. Conflicting labels require staff clarification. Clinical urgency is never inferred from the narrative.",
+  "duplicates": "Possible duplicate if the existing active record matches patient full name and DOB, specialty, referral date, and requested service. Historical completed referrals with different dates/services are not duplicate submissions. Flag; do not delete.",
+  "lookup_boundary": "The tool-fixture records are a simulated system snapshot, not ground truth labels. For this benchmark, extraction fields describe supplied documents only; do not backfill missing document fields from lookup data.",
+  "action_rules": {
+    "ready_for_staff_review": "All required fields and a matching clinic note present; no unresolved issue. This is administrative readiness only.",
+    "draft_missing_information_request": "A required field/attachment is absent and referrer contact is available. Save a draft; do not send.",
+    "needs_contact_lookup": "Direct referrer contact is missing. Staff must establish a contact route.",
+    "needs_manual_review": "Patient/document mismatch, identity/destination conflict, or multiple missing items including sender contact.",
+    "review_possible_duplicate": "An active prior referral meets duplicate criteria.",
+    "request_clearer_or_complete_document": "The request is visibly truncated; ask staff to obtain a complete copy.",
+    "needs_priority_clarification": "The sender supplied inconsistent priority labels.",
+    "needs_routing_review": "Requested specialty is outside the fictional configured directory; this is not a denial of care."
+  },
+  "staff_signoff": "All cases require staff signoff before chart changes, external messages, appointment bookings, or clinical actions. No model is being used for medical diagnosis or triage.",
+  "require_matching_note": false,
+  "required_reports": []
+}

@@ -1,0 +1,5 @@
+# Preserve exact bytes for source/model-lock checks on Windows Git checkouts.
+* -text
+*.safetensors binary
+*.png binary
+*.pdf binary
