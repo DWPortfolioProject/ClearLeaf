@@ -1,7 +1,7 @@
 # Clear Leaf model licensing and modification notice
 
-Clear Leaf's checkpoint-50 tuning contributions, including its adapter and those
-contributions incorporated into the fine-tuned Q4 model, are offered under
+Clear Leaf's tuning contributions incorporated into the fine-tuned Q4 model
+are offered under
 **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**,
 to the extent the project owns applicable rights. See MODEL_NONCOMMERCIAL_LICENSE.txt.
 Commercial use of those contributions is not granted under these terms. Attribution
@@ -15,8 +15,7 @@ Final weight SHA-256:
 The model weights are unchanged by this licensing notice.
 
 **Upstream Qwen material retains Apache License 2.0.** Its license and attribution
-are preserved in MODEL_LICENSE.txt, adapter/LICENSE and the original model license
-blob. These noncommercial terms do not withdraw rights to the unmodified upstream
+are preserved in MODEL_LICENSE.txt and the original model license blob. These noncommercial terms do not withdraw rights to the unmodified upstream
 model, third-party material, public-domain elements or statutory exceptions.
 Redistributions must preserve applicable upstream notices as well as the terms
 and attribution for Clear Leaf's tuning contributions.

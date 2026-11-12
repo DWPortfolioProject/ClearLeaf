@@ -7,7 +7,7 @@ import time
 import urllib.error
 import urllib.request
 
-from build_model import install_model, verify
+from model_store import install_model, verify
 
 ROOT = Path(__file__).resolve().parents[1]
 

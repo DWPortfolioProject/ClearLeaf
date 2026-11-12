@@ -1,6 +1,4 @@
 .venv/
-.modelenv/
-.model-build/
 vendor/
 data/
 backups/

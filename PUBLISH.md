@@ -24,15 +24,14 @@ git remote add origin YOUR_REPOSITORY_URL
 git push -u origin main
 ```
 
-Before committing, confirm that `.venv`, `.modelenv`, `.model-build`, `vendor`,
+Before committing, confirm that `.venv`, `vendor`,
 `data`, backups and secrets are absent from staged files. `.gitignore` covers
 these runtime paths. Never force-add them. `SOURCE_SHA256SUMS.json` identifies
 the reviewed source payload; its verifier rejects changed/missing payload files.
 
-The 43.7 MB adapter is small enough for a normal Git commit; it does not need Git
-LFS. GitHub's browser uploader has a 25 MiB per-file limit, so use GitHub Desktop
-or Git for the initial upload. After publishing, testers can use GitHub's normal
-Code → Download ZIP button to obtain it, then follow INSTALL.md.
+The repository contains the app, download/setup scripts, examples, tests and
+required notices. The finished model stays on Hugging Face and is fetched by setup.
+Testers can use Code > Download ZIP and follow INSTALL.md.
 
 Do not rename this noncommercial project "OSI open source". Preserve the app
 license and separate model/dependency licenses. No upload is performed by setup.

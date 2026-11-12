@@ -15,15 +15,13 @@ prepares editable summaries for staff review. All bundled examples are fictional
 4. Double-click **Launch Clear Leaf.cmd**. Open `http://127.0.0.1:8501` and upload
    `examples/quickstart/referral.txt`.
 
-Normal setup requires no training, base-model download, adapter merge, quantization,
-PyTorch or Python 3.12. Plan for **20 GB free storage**, plus referral documents and
-backups. **16 GB RAM is a provisional recommendation, not a tested minimum.** GPU
+Plan for **20 GB free storage**, plus referral documents and backups.
+**16 GB RAM is a provisional recommendation, not a tested minimum.** GPU
 acceleration is optional; minimum-spec and CPU-only throughput are not established.
 
-The GitHub download contains source, examples and the roughly 44 MB adapter for
-optional reconstruction. Large finished weights are downloaded separately. Setup
-uses the internet; inference runs locally without a paid model API. The scripts
-never silently substitute untuned Qwen. Downloads can resume after interruption.
+Setup downloads the finished model once from Hugging Face and verifies it.
+After setup, Clear Leaf processes documents locally without a paid model API.
+Interrupted downloads can resume when setup is run again.
 
 ## Included
 
@@ -31,10 +29,9 @@ never silently substitute untuned Qwen. Downloads can resume after interruption.
 - Direct Q4 downloader with fixed file size, SHA-256 verification and safe installation.
 - Original tested model template, parameters and upstream license notices.
 - Synthetic examples, focused tests and historical results.
-- Selected checkpoint-50 adapter and [optional developer reconstruction](BUILD.md).
 
 See [MODEL_CARD.md](MODEL_CARD.md) for measured limits,
-[VALIDATION.md](VALIDATION.md) for verified and pending installation checks, and
+[VALIDATION.md](VALIDATION.md) for installation verification, and
 [docs/WORKBENCH.md](docs/WORKBENCH.md) for the review workflow.
 
 ## Scope and licensing

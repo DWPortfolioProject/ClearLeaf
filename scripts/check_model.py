@@ -1,7 +1,7 @@
 """Verify the installed model without loading it or starting a service."""
 import json
 from pathlib import Path
-from build_model import verify
+from model_store import verify
 
 root = Path(__file__).resolve().parents[1]
 lock = json.loads((root / 'model-lock.json').read_text(encoding='utf-8'))

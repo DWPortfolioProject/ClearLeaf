@@ -1,10 +1,10 @@
 # Install Clear Leaf from GitHub
 
-## Requirements for normal installation
+## Requirements
 
 - Windows 10/11 x64 and a desktop browser; the UI targets 1280×900 or larger.
 - Python 3.13 x64, standard build, from [python.org](https://www.python.org/downloads/windows/).
-  Include the Python launcher. Python 3.12 and PyTorch are not needed.
+  Include the Python launcher.
 - Ollama for Windows from [ollama.com](https://ollama.com/download/windows/).
   Install the runtime; no separate generic Qwen pull is needed.
 - Tesseract OCR with English (`eng`) data. Follow
@@ -20,8 +20,6 @@
   CPU-only inference throughput and minimum CPU specifications are not certified.
 - Internet for package installation and the finished-model download. There is no
   paid model API or training requirement.
-
-The 32 GB RAM / 70 GiB reconstruction requirements apply only to optional BUILD.md.
 
 ## Download and install
 
@@ -41,9 +39,8 @@ The 32 GB RAM / 70 GiB reconstruction requirements apply only to optional BUILD.
    Only verified bytes are installed. The original tested template, settings and
    model tag `referral-refinement-v2:q4` are preserved.
 
-No original base weights, merge tools or quantizer are downloaded during normal
-setup. The optional adapter and builder in the source repository are not run.
-Setup does not start or stop your ordinary Ollama service.
+The completed Clear Leaf model is configured automatically. Setup does not
+start or stop your ordinary Ollama service.
 
 To supply a Python executable explicitly, open PowerShell in this folder:
 
@@ -71,12 +68,12 @@ it; the launcher stops only the model service it started.
 ## Retry and recovery
 
 - **Upload unavailable / HTTP 404:** the public Hugging Face file may not yet be
-  uploaded or may have moved. Wait for publication and retry. Setup will not
-  substitute an untuned model. See VALIDATION.md for the current check status.
+  available or may have moved. Check the repository link and retry.
+  See VALIDATION.md for the verified download details.
 - **Interrupted transfer:** run setup again. The `.partial` file is retained for
   resume. A server that does not support resume restarts the transfer safely.
 - **Checksum mismatch:** setup stops. Move the named partial file aside and retry
-  from the published source. Do not bypass the check or use generic `qwen3:8b`.
+  from the published source. Do not bypass the check.
 - **OCR missing:** install Tesseract and its English data, or set `TESSERACT_CMD`.
 - **Port occupied:** close the other app on 8501. A different model on 11435 must
   be stopped before launching; no existing service is forcibly replaced.
@@ -90,8 +87,7 @@ it; the launcher stops only the model service it started.
 ## Developer checks
 
 Run `.venv\Scripts\python.exe -m pytest -q` for the focused synthetic tests.
-These do not establish clinical accuracy. Optional model reconstruction is in
-BUILD.md and uses a separate environment; it is not required to use Clear Leaf.
+These do not establish clinical accuracy.
 
 Publish source using PUBLISH.md. Do not upload your installed environment,
 `vendor/models`, `data`, backups or secrets. `.gitignore` excludes these paths.
