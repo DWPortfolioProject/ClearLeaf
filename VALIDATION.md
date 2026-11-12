@@ -28,6 +28,12 @@ regression and records known failures.
 
 ## Limits
 
+The prerequisite installer has Windows PowerShell tests with mocked installs for
+ready/missing tools, check-only operation, installer failure and missing English
+OCR data. Read-only detection was also checked against the development PC's Python,
+Ollama and Tesseract. A fresh Windows installation of all three tools through
+WinGet has not been tested on a separate clean PC.
+
 No separate clean physical PC or minimum-spec machine was tested. 16 GB RAM is a
 provisional recommendation; minimum RAM and CPU-only throughput are not established.
 Installation/model-identity checks do not establish clinical accuracy or staff-time

@@ -26,8 +26,14 @@
 1. Download the GitHub repository using **Code → Download ZIP**, then extract the
    whole folder to a writable location such as Documents. Do not run inside a ZIP
    or Program Files. You can also clone the repository using its actual Git URL.
-2. Double-click **Setup Clear Leaf.cmd**, keeping its terminal open. It verifies
-   the source files, creates `.venv`, installs pinned app dependencies from PyPI,
+2. Double-click **Setup Clear Leaf.cmd**, keeping its terminal open. It checks
+   the required standard Python 3.13 x64, Ollama runtime and Tesseract OCR.
+   Missing tools are installed using Windows Package Manager (`winget`), which
+   downloads publisher installers and verifies their package checksums. Complete
+   any license, installer or Windows permission prompts. In Tesseract's installer,
+   keep English (`eng`) data selected; orientation (`osd`) data is recommended.
+   Existing working tools are reused. No generic Qwen model is pulled.
+   Setup then verifies the source files, creates `.venv`, installs pinned app dependencies from PyPI,
    and checks imports, OCR loading and a fictional baseline example.
 3. Setup downloads the finished model from
    [TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4),
@@ -41,6 +47,19 @@
 
 The completed Clear Leaf model is configured automatically. Setup does not
 start or stop your ordinary Ollama service.
+
+The GitHub folder contains the setup scripts, not copies of third-party installers.
+Internet is required. If `winget` is unavailable, install/update **App Installer**
+from Microsoft Store, or install the three tools using the links above and rerun
+setup. Managed PCs may require your IT administrator to install them. An installer
+failure stops setup with an error; rerunning setup checks what is already installed.
+Tesseract with missing English data needs its installation modified before retrying.
+
+To check prerequisites without installing anything, open PowerShell in this folder:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prerequisites.ps1 -CheckOnly
+```
 
 To supply a Python executable explicitly, open PowerShell in this folder:
 
@@ -87,6 +106,8 @@ it; the launcher stops only the model service it started.
 ## Developer checks
 
 Run `.venv\Scripts\python.exe -m pytest -q` for the focused synthetic tests.
+Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/test_prerequisites.ps1`
+for the prerequisite install/check tests (installations are mocked).
 These do not establish clinical accuracy.
 
 Publish source using PUBLISH.md. Do not upload your installed environment,

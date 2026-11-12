@@ -2,17 +2,8 @@ param([string]$Python, [switch]$SkipModel)
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
-function Find-Python([string]$Provided, [string]$Version) {
-    if ($Provided) { return $Provided }
-    if (-not (Get-Command py -ErrorAction SilentlyContinue)) {
-        throw "Install Python $Version x64 with its Python launcher. See INSTALL.md."
-    }
-    $found = & py "-$Version" -c 'import sys; print(sys.executable)'
-    if ($LASTEXITCODE -ne 0) { throw "Install Python $Version x64. See INSTALL.md." }
-    return $found.Trim()
-}
-
-$Python = Find-Python $Python '3.13'
+. "$PSScriptRoot\prerequisites.ps1" -Python $Python
+$Python = Invoke-ClearLeafPrerequisites -Python $Python
 & $Python -c 'import sys; assert sys.version_info[:2] == (3,13) and sys.maxsize > 2**32'
 if ($LASTEXITCODE -ne 0) { throw 'The application requires Python 3.13 x64.' }
 & $Python -B scripts\verify_source.py

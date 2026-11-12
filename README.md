@@ -6,9 +6,12 @@ prepares editable summaries for staff review. All bundled examples are fictional
 
 **Start with [INSTALL.md](INSTALL.md). Windows x64 is the supported setup path.**
 
-1. Install Python 3.13 x64, Ollama and Tesseract using the installation guide.
-2. Download this repository using **Code → Download ZIP**, then extract it to a writable folder.
-3. Double-click **Setup Clear Leaf.cmd**. It installs app dependencies and downloads
+1. Download this repository using **Code → Download ZIP**, then extract it to a writable folder.
+2. Double-click **Setup Clear Leaf.cmd**. It checks Python 3.13 x64, Ollama and
+   Tesseract, and uses Windows Package Manager to install missing tools. Complete
+   any installer prompts; include English data in Tesseract. Manual installation
+   links are in [INSTALL.md](INSTALL.md).
+3. Setup then installs app dependencies and downloads
    the finished **5.03 GB tuned Q4 model** from
    [TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4).
    It verifies the exact release checksum and installs the original model template.
