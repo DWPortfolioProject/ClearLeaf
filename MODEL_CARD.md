@@ -2,7 +2,10 @@
 
 Clear Leaf uses a fine-tuned Qwen3 8B model to extract referral information locally.
 The application combines the model with OCR, source-label extraction and validation.
-All training and evaluation documents described here are fictional.
+ClearLeaf's task-specific fine-tuning and reported evaluations used synthetic
+referral documents containing fictional patient information. The reported scores
+are measured results from processing those documents. This statement does not
+describe Qwen3's original pretraining data.
 
 ## Latest app results — November 11, 2026
 
