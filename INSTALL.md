@@ -15,17 +15,19 @@
 - Plan for **20 GB free disk space**, plus documents/backups. The model download
   is 5,027,783,680 bytes, about 5.03 GB. It is stored directly in the project's
   Ollama model store, without retaining an extra downloaded model copy.
-- **16 GB RAM recommended provisionally.** A minimum has not been verified. A GPU
+- **16 GB RAM is a planning estimate; this amount has not been validated.** A GPU
   is optional; recorded GPU experiments used an RTX 4070 Laptop GPU with 8 GB VRAM.
-  CPU-only inference throughput and minimum CPU specifications are not certified.
+  CPU-only processing speed and minimum CPU requirements have not been measured.
 - Internet for package installation and the finished-model download. There is no
   paid model API or training requirement.
 
 ## Download and install
 
 1. Download the GitHub repository using **Code → Download ZIP**, then extract the
-   whole folder to a writable location such as Documents. Do not run inside a ZIP
-   or Program Files. You can also clone the repository using its actual Git URL.
+   whole folder to a writable location. Choose a folder outside OneDrive or other
+   cloud sync if you want documents and saved results to stay off those services.
+   Do not run inside a ZIP or Program Files. You can also clone the repository
+   using its actual Git URL.
 2. Double-click **Setup Clear Leaf.cmd**, keeping its terminal open. It checks
    the required standard Python 3.13 x64, Ollama runtime and Tesseract OCR.
    Missing tools are installed using Windows Package Manager (`winget`), which
@@ -86,8 +88,8 @@ it; the launcher stops only the model service it started.
 
 ## Retry and recovery
 
-- **Upload unavailable / HTTP 404:** the public Hugging Face file may not yet be
-  available or may have moved. Check the repository link and retry.
+- **Model download / HTTP 404:** the file at the pinned Hugging Face revision
+  could not be found. Check the model repository link and retry setup.
   See VALIDATION.md for the verified download details.
 - **Interrupted transfer:** run setup again. The `.partial` file is retained for
   resume. A server that does not support resume restarts the transfer safely.
@@ -100,6 +102,9 @@ it; the launcher stops only the model service it started.
   `.venv\Scripts\python.exe -B scripts/download_model.py`.
 - Referrals, originals and recovery drafts live in `data`. Close the app before
   backup: `.venv\Scripts\python.exe scripts/backup.py backup data backups/demo.zip`.
+- The launcher keeps model requests on this computer and disables Streamlit usage
+  telemetry. The app does not send referral documents or results to the project
+  author. Files in cloud-synced folders remain subject to that service's sync.
 - First-install source verification expects unmodified files. Preserve an original
   download before changing code or office settings.
 
