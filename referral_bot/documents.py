@@ -13,6 +13,40 @@ MAX_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 50
 PDF_LOCK = Lock()
 
+
+def virtual_pages(text):
+    """Bound virtual pages without severing words, doses or short paragraphs."""
+    import re
+    page=''
+    for paragraph in re.split(r'(?<=\n)(?=\r?\n)',text):
+        atoms=[paragraph] if len(paragraph)<=6000 else paragraph.splitlines(keepends=True)
+        for atom in atoms:
+            if len(atom)>6000:
+                raise ValueError('Text line exceeds 6000 characters. Supply shorter paragraphs; no text was silently split.')
+            if page and len(page)+len(atom)>6000:
+                yield page
+                page=''
+            page+=atom
+    if page:yield page
+
+# Images covering less than this share of a typed page are a logo, stamp or signature, not a scan.
+SMALL_IMAGE_SHARE = 0.15
+
+
+def image_share(pdf_page):
+    """Share of the page area covered by embedded images; 1.0 whenever it cannot be measured."""
+    try:
+        import pypdfium2.raw as raw
+        width, height = pdf_page.get_size()
+        area = 0.0
+        for item in pdf_page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE]):
+            left, bottom, right, top = item.get_bounds()
+            area += max(0.0, min(right, width) - max(left, 0.0)) * max(0.0, min(top, height) - max(bottom, 0.0))
+        return min(1.0, area / (width * height))
+    except Exception:
+        return 1.0
+
+
 def tesseract_path():
     choices = [os.environ.get('TESSERACT_CMD'),
                str(Path(__file__).resolve().parents[1] / 'vendor/tesseract/tesseract.exe'), shutil.which('tesseract'),
@@ -23,7 +57,9 @@ def ocr(image):
     from .ocr import recognize
     executable=tesseract_path()
     if not executable: raise ValueError('Tesseract is missing. Install the bundled OCR resources.')
-    engine=os.environ.get('REFERRAL_OCR_ENGINE', 'tesseract')
+    engine=os.environ.get('REFERRAL_OCR_ENGINE', 'auto')
+    if engine=='auto':
+        engine='rapidocr' if (Path(__file__).resolve().parents[1]/'vendor/rapidocr/models.json').is_file() else 'tesseract'
     if engine not in ('tesseract','rapidocr'): raise ValueError('Unknown OCR engine.')
     return recognize(image,engine,executable)
 
@@ -51,8 +87,8 @@ def read_document(filename: str, data: bytes, document_id: str, remaining=MAX_PA
             if ext == '.json':
                 text = json.dumps(json.loads(text), ensure_ascii=False, indent=2)
             # Virtual pages bound text processing as well as physical pages.
-            for start in range(0, len(text), 6000):
-                doc.pages.append(Page(number=len(doc.pages)+1, text=text[start:start+6000]))
+            for page_text in virtual_pages(text):
+                doc.pages.append(Page(number=len(doc.pages)+1, text=page_text,method='text_lines_v2'))
         elif ext == '.pdf':
             if not data.startswith(b'%PDF-'):
                 raise ValueError('File contents are not PDF.')
@@ -74,10 +110,18 @@ def read_document(filename: str, data: bytes, document_id: str, remaining=MAX_PA
                                 rendered = pdfium.PdfDocument(data)
                             p = rendered[i]
                             try:
+                                # A typed page with only a logo keeps its exact text: OCR would be slower,
+                                # less accurate, and would hold back the patient's identity for checking.
+                                # An undecodable text layer (replacement characters) is not exact text.
+                                if (scanned and len(''.join(text.split())) >= 40 and text.count('�') < len(text) * .02
+                                        and image_share(p) < SMALL_IMAGE_SHARE):
+                                    doc.pages.append(Page(number=i+1, text=text, method='pdf_text'))
+                                    continue
                                 width, height = p.get_size()
                                 if width * height * 9 > 40_000_000:
                                     raise ValueError('PDF page too large to render safely.')
-                                bitmap = p.render(scale=3)
+                                scale=min(300/72,(40_000_000/(width*height))**.5)
+                                bitmap = p.render(scale=scale)
                                 try:
                                     image = bitmap.to_pil().copy()
                                 finally:
@@ -129,8 +173,8 @@ def read_document(filename: str, data: bytes, document_id: str, remaining=MAX_PA
                 lines.extend(p.text for p in section.header.paragraphs)
                 lines.extend(p.text for p in section.footer.paragraphs)
             text = '\n'.join(lines)
-            for start in range(0, len(text), 6000):
-                doc.pages.append(Page(number=len(doc.pages)+1, text=text[start:start+6000], method='docx_virtual_page'))
+            for page_text in virtual_pages(text):
+                doc.pages.append(Page(number=len(doc.pages)+1, text=page_text, method='docx_lines_v2'))
         else:
             raise ValueError('Unsupported format. Use TXT, JSON, PDF, PNG, JPG, TIFF, or DOCX.')
         if len(doc.pages) > remaining:

@@ -3,7 +3,8 @@ from pydantic import ValidationError
 from referral_bot.extraction_contract import SparseExtraction
 
 
-def test_tuned_chunks_keep_all_source_lines_and_original_numbering():
+def test_tuned_chunks_keep_all_source_lines_and_original_numbering(monkeypatch):
+    monkeypatch.setenv('REFERRAL_WHOLE_PAGE','0')  # this test covers the leftover-lines mode
     import json
     from referral_bot.documents import read_document
     from referral_bot.extraction import Ollama, REFINED_MODEL
@@ -13,16 +14,16 @@ def test_tuned_chunks_keep_all_source_lines_and_original_numbering():
         captured.append(json.loads(content)['source_lines'])
         return '{"document_type":"other","candidates":[],"incomplete":false}'
     client.complete = complete
-    lines = ['SYNTHETIC TEST'] + ['Source line ' + str(n) + ': ' + 'x' * 80 for n in range(22)]
+    lines = ['SYNTHETIC TEST'] + ['Source line ' + str(n) + ': ' + 'x' * 80 for n in range(60)]
     client.extract(read_document('synthetic.txt', '\n'.join(lines).encode(), 'synthetic'))
     assert len(captured) > 1
     assert [row for chunk in captured for row in chunk] == [{'line': n, 'text': text} for n, text in enumerate(lines, 1)]
-    assert all(sum(len(row['text']) + 30 for row in chunk) <= 870 for chunk in captured)
+    assert all(sum(len(row['text']) + 30 for row in chunk) <= 2000 and len(chunk)<=24 for chunk in captured)
     note = read_document('note.txt', ('Patient name: Synthetic Example\n' + 'Context only.\n' * 13 + 'No treatment changes are supplied.').encode(), 'note')
     captured.clear()
     client.extract(note)
     assert len(captured) == 1 and captured[0][-1]['text'] == 'No treatment changes are supplied.'
-    assert client.num_predict == 2048 and client.thinking is False
+    assert client.num_predict == 4096 and client.thinking is False
     assert Ollama('qwen3:8b').chunk_chars == 2400
 
 

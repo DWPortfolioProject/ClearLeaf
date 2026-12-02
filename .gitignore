@@ -4,6 +4,7 @@ data/
 backups/
 work/
 output/
+run-results/
 __pycache__/
 .pytest_cache/
 *.py[cod]

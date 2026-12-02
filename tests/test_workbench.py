@@ -55,7 +55,7 @@ def test_late_callback_cannot_change_a_newer_saved_revision():
 def test_ui_keeps_unsaved_correction_across_source_and_case_navigation(tmp_path, monkeypatch):
     monkeypatch.setenv('REFERRAL_DATA_DIR', str(tmp_path / 'data'))
     app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=20).run()
-    app.radio[0].set_value('Deterministic baseline').run()
+    app.radio[0].set_value('Rules only, no AI').run()
     next(b for b in app.button if b.label == 'Open example referral').click().run()
     assert not app.exception
     cid = app.session_state['case_id']

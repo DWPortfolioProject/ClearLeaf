@@ -16,6 +16,8 @@ if (-not (Test-Path '.venv\Scripts\python.exe')) {
 if ($LASTEXITCODE -ne 0) { throw 'Application dependency installation failed.' }
 & '.venv\Scripts\python.exe' -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Application dependency check failed.' }
+& '.venv\Scripts\python.exe' -B scripts\install_ocr.py
+if ($LASTEXITCODE -ne 0) { throw 'Pinned OCR asset installation failed. Restore the source download and retry.' }
 & '.venv\Scripts\python.exe' -B scripts\check_installation.py
 if ($LASTEXITCODE -ne 0) { throw 'Application/OCR check failed. See INSTALL.md.' }
 

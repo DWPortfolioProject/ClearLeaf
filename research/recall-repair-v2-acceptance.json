@@ -1,0 +1,152 @@
+{
+  "gates": {
+    "fresh_recall_at_least_95_percent": false,
+    "fresh_precision_at_least_99_4_percent": true,
+    "no_precision_or_recall_regression": true,
+    "no_incorrect_accepted_values": true,
+    "no_false_ready_packets": true,
+    "no_processing_failures": true,
+    "all_designated_required_issues_detected": true,
+    "new_fields_correct": true,
+    "median_runtime_within_25_percent": true,
+    "full_suite_passed": true,
+    "long_reports_passed": true,
+    "package_resources_verified": true,
+    "browser_checks_passed": false
+  },
+  "promotion_allowed": false,
+  "saved_database_unchanged": true,
+  "default_runtime_unchanged": true,
+  "summary": {
+    "development": {
+      "candidate": {
+        "packets": 25,
+        "tp": 835,
+        "fp": 0,
+        "fn": 32,
+        "precision": 1.0,
+        "recall": 0.9630911188004614,
+        "failed": 0,
+        "false_ready": 0,
+        "missed_required_issues": 0,
+        "median_seconds": 0.15991360000043642
+      }
+    },
+    "fresh": {
+      "reference": {
+        "packets": 25,
+        "tp": 503,
+        "fp": 2,
+        "fn": 361,
+        "precision": 0.996039603960396,
+        "recall": 0.5821759259259259,
+        "failed": 0,
+        "false_ready": 0,
+        "missed_required_issues": 4,
+        "median_seconds": 37.49978040000133
+      },
+      "candidate": {
+        "packets": 25,
+        "tp": 809,
+        "fp": 0,
+        "fn": 55,
+        "precision": 1.0,
+        "recall": 0.9363425925925926,
+        "failed": 0,
+        "false_ready": 0,
+        "missed_required_issues": 0,
+        "median_seconds": 0.14625049999449402
+      }
+    },
+    "new30": {
+      "reference": {
+        "packets": 2,
+        "tp": 56,
+        "fp": 0,
+        "fn": 4,
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "failed": 0,
+        "false_ready": 0,
+        "missed_required_issues": 0,
+        "median_seconds": 27.152992199997243
+      },
+      "candidate": {
+        "packets": 2,
+        "tp": 60,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "failed": 0,
+        "false_ready": 0,
+        "missed_required_issues": 0,
+        "median_seconds": 0.10043574999872362
+      }
+    }
+  },
+  "reference_subgroups": {
+    "searchable": {
+      "packets": 21,
+      "tp": 415,
+      "fp": 0,
+      "fn": 305,
+      "precision": 1.0,
+      "recall": 0.5763888888888888
+    },
+    "scanned": {
+      "packets": 4,
+      "tp": 88,
+      "fp": 2,
+      "fn": 56,
+      "precision": 0.9777777777777777,
+      "recall": 0.6111111111111112
+    }
+  },
+  "candidate_subgroups": {
+    "searchable": {
+      "packets": 21,
+      "tp": 668,
+      "fp": 0,
+      "fn": 52,
+      "precision": 1.0,
+      "recall": 0.9277777777777778
+    },
+    "scanned": {
+      "packets": 4,
+      "tp": 141,
+      "fp": 0,
+      "fn": 3,
+      "precision": 1.0,
+      "recall": 0.9791666666666666
+    }
+  },
+  "mismatches_by_field": {
+    "medical_history": 4,
+    "surgical_history": 4,
+    "family_history": 4,
+    "social_history": 4,
+    "medications": 5,
+    "otc_medications": 4,
+    "previous_treatments": 4,
+    "allergies": 4,
+    "adverse_reactions": 4,
+    "examination_findings": 4,
+    "laboratory_results": 4,
+    "imaging_results": 4,
+    "diagnostic_results": 4,
+    "patient_phone": 2
+  },
+  "mismatches_by_scenario": {
+    "conflicting_dob": 52,
+    "duplicate": 1,
+    "explicit_negatives": 2
+  },
+  "long_report_assessment": {
+    "regular_long_reports_passed": true,
+    "multiline_split_probe_passed": true,
+    "retained_original_probe": "long-report-validation/recovery-split-probe.json",
+    "original_probe_limitation": "Only one extractable source line remained; the forced 16-token reply correctly reached the unsplittable safety limit. This was a probe design mismatch, retained as a failed original attempt.",
+    "note": "No runtime or frozen comparison scores changed. Separate multiline input/protocol was frozen before its model call."
+  }
+}

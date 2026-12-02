@@ -15,7 +15,8 @@ $env:OLLAMA_MAX_LOADED_MODELS = '1'
 $env:OLLAMA_NUM_PARALLEL = '1'
 $env:REFERRAL_DATA_DIR = Join-Path (Get-Location) 'data'
 $env:REFERRAL_POLICY_PATH = Join-Path (Get-Location) 'clinic_policy.json'
-$env:REFERRAL_OCR_ENGINE = 'tesseract'
+$env:REFERRAL_OCR_ENGINE = 'auto'
+$env:REFERRAL_INTAKE_GUIDANCE = 'intake-v2'
 $referralService = $null
 $referralBrowser = $null
 try {

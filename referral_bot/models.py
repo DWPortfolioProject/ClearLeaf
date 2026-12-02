@@ -28,20 +28,26 @@ V4_GROUPS = {
     'Providers and referral': ('requested_procedure_codes', 'requested_visits', 'requested_service_date'),
 }
 V4_FIELDS = tuple(f for fields in V4_GROUPS.values() for f in fields)
-NEW_FIELDS = V3_FIELDS + V4_FIELDS
+V5_GROUPS = {
+    'Patient and coverage': ('preferred_language', 'interpreter_needed'),
+    'Providers and referral': ('clinical_question', 'patient_expectations'),
+}
+V5_FIELDS = tuple(f for fields in V5_GROUPS.values() for f in fields)
+NEW_FIELDS = V3_FIELDS + V4_FIELDS + V5_FIELDS
 GROUPS = {name: fields + ADDITIONAL_GROUPS[name] for name, fields in GROUPS.items()}
 GROUPS = {name: fields + V4_GROUPS.get(name, ()) for name, fields in GROUPS.items()}
+GROUPS = {name: fields + V5_GROUPS.get(name, ()) for name, fields in GROUPS.items()}
 FIELDS = tuple(dict.fromkeys(f for fields in GROUPS.values() for f in fields))
 AUTHORIZATION_FIELDS = {f for f in FIELDS if f == 'authorization' or f.startswith('authorization_')}
 REPEATED_FIELDS = set(GROUPS['History and treatments'] + GROUPS['Findings and reports']) - {
     'required_reports', 'medication_reconciliation_date', 'allergy_review_date', 'problem_list_review_date'}
 FieldName = Literal.__getitem__(FIELDS)
-InformationState = Literal['found', 'explicitly_none', 'not_found', 'report_absent', 'conflicting', 'unreadable', 'not_applicable', 'not_assessed']
-SCHEMA_VERSION = 4
+InformationState = Literal['found', 'explicitly_none', 'not_found', 'report_absent', 'conflicting', 'unreadable', 'not_applicable', 'not_assessed', 'unverified']
+SCHEMA_VERSION = 6
 
 
 def unassessed_fields(schema_version):
-    return (V3_FIELDS if schema_version < 3 else ()) + (V4_FIELDS if schema_version < 4 else ())
+    return (V3_FIELDS if schema_version < 3 else ()) + (V4_FIELDS if schema_version < 4 else ()) + (V5_FIELDS if schema_version < 5 else ())
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -51,6 +57,8 @@ class Page(StrictModel):
     text: str
     method: str = 'text'
     ocr_version: str | None = None
+    ocr_engine: str | None = None
+    ocr_review_lines: list[int] = Field(default_factory=list)
     regions: list[dict] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     width: int | None = None
@@ -64,6 +72,7 @@ class Document(StrictModel):
     status: str = 'complete'
     error: str | None = None
     original_path: str = ''
+    date_order: Literal['auto','DMY','MDY'] | None = None
 
 class Evidence(StrictModel):
     document_id: str
@@ -76,20 +85,29 @@ class Candidate(StrictModel):
     field: FieldName
     value: str = Field(min_length=1)
     evidence: Evidence
+    source_kind: Literal['referral_request','clinic_note','supplement','other'] | None = None
+    source_role: str = 'unknown'
+    raw_value: str | None = None
 
 class Extraction(StrictModel):
     document_type: Literal['referral_request', 'clinic_note', 'supplement', 'other']
     candidates: list[Candidate] = Field(default_factory=list)
     incomplete: bool = False
+    coverage: dict[int, int] = Field(default_factory=dict)
+    document_details: dict = Field(default_factory=dict)
+    rejected_candidates: list[dict] = Field(default_factory=list)
 
 class ReferralFacts(StrictModel):
     values: dict[str, str | None] = Field(default_factory=lambda: dict.fromkeys(FIELDS))
     candidates: list[Candidate] = Field(default_factory=list)
+    source_candidates: list[Candidate] = Field(default_factory=list)
     document_types: dict[str, str] = Field(default_factory=dict)
     incomplete: bool = False
     states: dict[str, InformationState] = Field(default_factory=dict)
     clinical_entries: list[Candidate] = Field(default_factory=list)
     excluded_document_ids: list[str] = Field(default_factory=list)
+    document_details: dict[str, dict] = Field(default_factory=dict)
+    rejected_candidates: list[dict] = Field(default_factory=list)
 
 class ReviewIssue(StrictModel):
     code: str

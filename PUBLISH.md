@@ -47,3 +47,10 @@ Documentation edits do not require replacing model weights or changing the pinne
 model revision. Keep the upstream license and Clear Leaf tuning terms with the
 hosted model. Preserve the app and dependency notices when distributing source.
 The project uses noncommercial/source-available terms; see [LICENSING.md](LICENSING.md).
+
+The updated source also includes about 32 MB of checksum-pinned OCR assets under
+`model/ocr`. Keep these files, their manifest and notices in the source commit;
+each file is below GitHub's ordinary per-file limit. Setup installs them locally
+without OCR downloads. Continue to exclude generated `vendor`, referral storage,
+environment files and the separately downloaded GGUF model. The parent workspace's
+`ClearLeaf-GitHub-Source.zip` is a convenience archive of the prepared source.

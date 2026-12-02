@@ -86,6 +86,17 @@ class Store:
             db.execute('INSERT INTO cases(id,title,created,updated) VALUES(?,?,?,?)', (case_id, title, now(), now()))
         return case_id
 
+    def first_filenames(self):
+        """The first document's file name for each case, to name a referral that has no patient name yet."""
+        with self.connect() as db:
+            return {row[0]: row[1] for row in db.execute(
+                "SELECT case_id, json_extract(payload,'$.filename') FROM documents WHERE rowid IN (SELECT MIN(rowid) FROM documents GROUP BY case_id)")}
+
+    def latest_job_error(self, case_id):
+        with self.connect() as db:
+            row = db.execute('SELECT error FROM jobs WHERE case_id=? ORDER BY started DESC LIMIT 1', (case_id,)).fetchone()
+        return row[0] if row else None
+
     def list_cases(self, trashed=False):
         with self.connect() as db:
             return [dict(x) for x in db.execute('SELECT id,title,status,updated,revision,approved_revision,deleted_at FROM cases WHERE (deleted_at IS NOT NULL)=? ORDER BY updated DESC', (bool(trashed),))]
@@ -281,6 +292,26 @@ class Store:
     def messages(self, case_id):
         with self.connect() as db:
             return [dict(x) for x in db.execute('SELECT role,content FROM messages WHERE case_id=? ORDER BY id', (case_id,))]
+
+    def record_next_step(self, case_id, decision, items, recipient=None, request=None):
+        """Log the reviewer's choice: keep processing, or ask the referrer for the listed items."""
+        if decision not in ('continue', 'request'):
+            raise ValueError('Choose continue or request.')
+        if decision == 'request' and not items:
+            raise ValueError('Choose at least one item to request from the referrer.')
+        status = 'awaiting_referrer' if decision == 'request' else 'continued_with_open_items' if items else None
+        with self.connect() as db:
+            if self._require_active(db, case_id)['status'] == 'processing':
+                raise ValueError('Wait for processing to finish before recording a next step.')
+            if status:
+                db.execute('UPDATE cases SET status=?,updated=? WHERE id=?', (status, now(), case_id))
+            db.execute('INSERT INTO events(case_id,at,kind,payload) VALUES(?,?,?,?)', (case_id, now(), 'next_step',
+                       json.dumps({'decision': decision, 'items': items, 'recipient': recipient, 'request': request})))
+
+    def latest_next_step(self, case_id):
+        with self.connect() as db:
+            row = db.execute("SELECT at,payload FROM events WHERE case_id=? AND kind='next_step' ORDER BY id DESC LIMIT 1", (case_id,)).fetchone()
+        return dict(json.loads(row['payload']), at=row['at']) if row else None
 
     def events(self, case_id):
         with self.connect() as db:

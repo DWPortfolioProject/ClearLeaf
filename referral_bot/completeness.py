@@ -5,6 +5,9 @@ import re
 from datetime import date, datetime, timezone
 from .models import Evidence, ReviewIssue
 from .policy import policy_digest, SCREENING_PRESET
+from .intake_bundle import review_digest
+from .intake_bundle.scripts.review_details import report_details, report_context, report_context_for_page
+from .dates import parse_date
 
 VERIFICATION_FIELDS = {
     'patient_contact': ('patient_name', 'patient_dob', 'patient_phone', 'patient_address'),
@@ -15,17 +18,6 @@ VERIFICATION_FIELDS = {
     'authorization_required': ('authorization_required', 'authorization', 'authorization_status'),
 }
 REPORT_FIELDS = ('laboratory_results', 'imaging_results', 'diagnostic_results', 'pathology_results', 'procedure_notes')
-
-
-def parse_date(value):
-    if not value:
-        return None
-    for fmt in ('%Y-%m-%d', '%m/%d/%Y', '%d %b %Y', '%d %B %Y'):
-        try:
-            return datetime.strptime(value.strip(), fmt).date()
-        except ValueError:
-            pass
-    return None
 
 
 def entry_date(value):
@@ -58,12 +50,12 @@ def valid_phone(value):
 
 def verification_scope(check, facts, documents, policy):
     fields = VERIFICATION_FIELDS.get(check, REPORT_FIELDS + ('report_inventory', 'required_reports'))
-    payload = {'packet': [(d.document_id, d.sha256, d.status) for d in documents if d.status != 'excluded'],
-               'values': {f: facts.values.get(f) for f in fields}, 'policy': policy_digest(policy)}
+    payload = {'packet': [(d.document_id, d.sha256, d.status, d.date_order) for d in documents if d.status != 'excluded'],
+               'values': {f: facts.values.get(f) for f in fields}, 'policy': policy_digest(policy), 'review': review_digest()}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
-def make_verification(check, value, note, facts, documents, policy, document_id=None, page=1):
+def make_verification(check, value, note, facts, documents, policy, document_id=None, page=1, final=False):
     allowed = ('required', 'not_required') if check == 'authorization_required' else ('present', 'absent') if check.startswith('report:') else ('confirmed', 'not_confirmed')
     if check not in VERIFICATION_FIELDS and not check.startswith('report:') or value not in allowed or not note.strip():
         raise ValueError('Choose a verification result and explain it in the review note.')
@@ -71,7 +63,7 @@ def make_verification(check, value, note, facts, documents, policy, document_id=
         doc = next((d for d in documents if d.document_id == document_id and d.status == 'complete'), None)
         if doc is None or not 1 <= page <= len(doc.pages):
             raise ValueError('Select the actual report document and page you checked.')
-    return {'value': value, 'note': note.strip(), 'confirmed_at': datetime.now(timezone.utc).isoformat(),
+    return {'value': value, 'final': bool(final and check.startswith('report:') and value=='present'), 'note': note.strip(), 'confirmed_at': datetime.now(timezone.utc).isoformat(),
             'scope': verification_scope(check, facts, documents, policy), 'document_id': document_id, 'page': page}
 
 
@@ -84,7 +76,7 @@ def current_verifications(resolutions, facts, documents, policy):
 def report_requirements(facts, policy):
     requirements = list(policy.get('required_reports', []))
     requirements += [x.strip() for x in re.split(r'[,;\n]', facts.values.get('required_reports') or '') if x.strip()]
-    output = [{'name': name, 'kind': None, 'aliases': [], 'max_age_days': None} for name in dict.fromkeys(requirements)]
+    output = [{'name': name, 'kind': None, 'aliases': [], 'max_age_days': None, 'require_final': False} for name in dict.fromkeys(requirements)]
     specialty = (facts.values.get('requested_specialty') or '').casefold()
     for name, reports in policy['completeness']['specialty_reports'].items():
         if name.casefold() == specialty:
@@ -93,34 +85,13 @@ def report_requirements(facts, policy):
 
 
 def report_key(requirement):
-    return 'report:' + hashlib.sha256(json.dumps(requirement, sort_keys=True).encode()).hexdigest()[:16]
+    return 'report:' + hashlib.sha256(json.dumps(dict(requirement,require_final=requirement.get('require_final',False)), sort_keys=True).encode()).hexdigest()[:16]
 
 
 def _report_matches(requirement, facts, documents, safe_ids):
-    matches = []
-    names = [requirement['name']] + requirement.get('aliases', [])
-    for doc in documents:
-        if doc.document_id not in safe_ids or doc.status != 'complete':
-            continue
-        for page in doc.pages:
-            lines = page.text.splitlines()
-            # A standalone heading plus substantive extracted content is conservative proof.
-            headers = [(n, line) for n, line in enumerate(lines, 1)
-                       if re.search(r'\b(report|procedure note|clinic note)\b', line, re.I)
-                       and ':' not in line and len(line) < 200
-                       and not re.search(r'\b(attached|requested|pending|missing|not supplied|order|awaiting)\b', line, re.I)]
-            for number, title in headers:
-                if not any(re.search(r'(?<!\w)' + re.escape(name) + r'(?!\w)', title, re.I) for name in names):
-                    continue
-                kinds = (requirement['kind'],) if requirement.get('kind') and requirement['kind'] != 'clinic_note' else REPORT_FIELDS + ('medical_history', 'examination_findings')
-                content = [c for c in facts.clinical_entries if c.field in kinds and c.evidence.document_id == doc.document_id
-                           and c.evidence.page == page.number and c.evidence.line > number
-                           and not re.search(r'\b(not attached|not supplied|pending|awaiting|ordered)\b', c.value, re.I)]
-                if content:
-                    dated = next((parse_date(m[1]) for line in lines[number:] if (m := re.match(r'\s*(?:Report|Study|Collection|Procedure|Specimen) date:\s*(.+)', line, re.I))), None)
-                    dated = dated or next((entry_date(c.value) for c in content if entry_date(c.value)), None)
-                    matches.append((Evidence(document_id=doc.document_id, page=page.number, line=number, quote=title), dated))
-    return matches
+    return [(Evidence.model_validate(row['evidence']),parse_date(row['study_date']))
+            for row in report_details(requirement,facts,documents,safe_ids)
+            if row['content_present'] and row['patient_matched'] and not row['withdrawn']]
 
 
 def procedure_codes(value):
@@ -202,7 +173,8 @@ def apply_checks(result, documents, safe_ids, policy, resolutions, as_of=None):
         if not v.get(field):
             message = field.replace('_',' ').capitalize() + ': not found in supplied documents. ' + message
         result.metadata['verification_needed'].append({'check': check, 'field': field, 'message': message})
-        add('verification_needed', field, message, required)
+        if required:
+            add('verification_needed', field, message, required)
     def require(fields, reason):
         absent = [f for f in fields if not v.get(f) or facts.states.get(f) in ('conflicting', 'unreadable', 'explicitly_none')
                   or re.match(r'^(?:none|no|not|unsigned|pending|awaiting|unknown|uninitiated)\b', v[f].strip(), re.I)]
@@ -224,8 +196,8 @@ def apply_checks(result, documents, safe_ids, policy, resolutions, as_of=None):
         add('coverage_conflict', 'secondary_coverage', 'Secondary coverage conflicts with the documented secondary insurer.')
     elif secondary is True or v.get('secondary_insurance') and yes_no(v['secondary_insurance']) is not False:
         require(('secondary_insurance', 'secondary_insurance_member_id') + (('secondary_insurance_group_number',) if config['require_group_number'] else ()), 'Secondary member details required because secondary coverage is documented.')
-    elif secondary is None:
-        add('coverage_unverified', 'secondary_coverage', 'Secondary coverage applicability is not documented.', False)
+    elif secondary is None and insured:
+        add('coverage_unverified', 'secondary_coverage', 'Secondary coverage (for example private health insurance) is not documented. Confirm only if it affects billing for this service.', False)
 
     stated = yes_no(v.get('authorization_required'))
     if stated is None:
@@ -252,6 +224,9 @@ def apply_checks(result, documents, safe_ids, policy, resolutions, as_of=None):
     generic = {'evaluate', 'evaluate patient', 'please evaluate', 'please evaluate patient', 'consult', 'consultation', 'assessment', 'please assess', 'specialist opinion'}
     if question and (question in generic or question == (v.get('requested_specialty') or '').casefold()):
         add('vague_question', 'requested_service', 'Clarify the specific consultation question; the supplied request is too general.')
+    for field in ('interpreter_needed',):
+        if not v.get(field) and facts.states.get(field)!='not_applicable' and field not in policy['required_referral_fields']:
+            add('not_found',field,'Interpreter need: not documented. Confirm with the patient or referrer if language support may be needed.',False)
     for field in ('patient_dob', 'referral_date'):
         if v.get(field) and (not parse_date(v[field]) or parse_date(v[field]) > as_of):
             add('date_unverified', field, field.replace('_',' ').capitalize() + ' is not a valid past/present date. Verify the source.')
@@ -267,18 +242,15 @@ def apply_checks(result, documents, safe_ids, policy, resolutions, as_of=None):
         add('invalid_format', 'referrer_contact', 'Direct referral contact does not contain a usable email or phone format. Verify the contact route.', 'referrer_contact' in policy['required_referral_fields'])
     if v.get('referring_npi') and not valid_npi(v['referring_npi']):
         add('invalid_format', 'referring_npi', 'Referring NPI fails the 10-digit/check-digit check; verify the source.', 'referring_npi' in policy['required_referral_fields'])
-    elif not v.get('referring_npi') and facts.states.get('referring_npi') != 'not_applicable':
-        add('not_found','referring_npi','Referring clinician NPI: not found. Confirm whether the receiving office or payer requires it.',False)
     for check, field, flag in [('patient_contact', 'patient_phone', 'require_contact_verification'), ('provider_contact', 'referrer_contact', 'require_contact_verification'), ('medications', 'medications', 'require_medication_verification'), ('allergies', 'allergies', 'require_allergy_verification'), ('active_problems', 'active_problems', 'require_problem_verification')]:
         if verified.get(check, {}).get('value') != 'confirmed':
             need(check, field, 'Staff confirmation needed for ' + check.replace('_', ' ') + (' accuracy.' if 'contact' in check else ' currentness.'), config[flag])
     for field, days in config['freshness_days'].items():
         date_field = {'medications': 'medication_reconciliation_date', 'allergies': 'allergy_review_date', 'active_problems': 'problem_list_review_date'}.get(field, field)
         dated = parse_date(v.get(date_field)) if date_field != field or field.endswith('_date') else None
-        dated = dated or entry_date(v.get(field)) or max((entry_date(c.value) for c in facts.clinical_entries if c.field == field and entry_date(c.value)), default=None)
         confirmed = verified.get(field)
         if confirmed and confirmed['value'] == 'confirmed':
-            dated = datetime.fromisoformat(confirmed['confirmed_at']).date()
+            dated = datetime.fromisoformat(confirmed['confirmed_at']).astimezone(timezone.utc).date()
         if dated is None or dated > as_of or (as_of - dated).days > days:
             add('freshness_unverified', date_field, f'{field.replace("_", " ").capitalize()}: currentness within {days} days is not established by a usable date.')
     medication_entries = [c for c in facts.clinical_entries if c.field == 'medications']
@@ -295,20 +267,34 @@ def apply_checks(result, documents, safe_ids, policy, resolutions, as_of=None):
     result.metadata['specialty_requirements_configured'] = any(name.casefold() == (v.get('requested_specialty') or '').casefold() for name in config['specialty_reports'])
     for req in requirements:
         key = report_key(req)
-        matches = _report_matches(req, facts, documents, safe_ids)
+        matches = report_details(req, facts, documents, safe_ids)
         confirmation = verified.get(key, {})
         if confirmation.get('value') == 'present' and confirmation.get('document_id') in safe_ids:
             doc = next(d for d in documents if d.document_id == confirmation['document_id'])
             if doc.status == 'complete' and 1 <= confirmation.get('page', 0) <= len(doc.pages):
                 page = doc.pages[confirmation['page'] - 1]
                 if page.text.splitlines():
-                    matches.append((Evidence(document_id=doc.document_id, page=page.number, line=1, quote=page.text.splitlines()[0]), None))
+                    matching = [row for row in matches if row['document_id']==doc.document_id and page.number in row.get('pages',[row['page']])]
+                    if not matching:
+                        row = report_context_for_page(doc,facts,page.number)
+                        row.update(document_id=doc.document_id,page=page.number,patient_matched=True,content_present=True,
+                                   evidence=Evidence(document_id=doc.document_id,page=page.number,line=1,quote=page.text.splitlines()[0]).model_dump(),content_evidence=[])
+                        matches.append(row); matching=[row]
+                    for row in matching:
+                        row['content_present']=True
+                        row['staff_confirmed']=True
+                        row['final_confirmed']=confirmation.get('final',False)
         if confirmation.get('value') == 'absent':
             matches = []
         age = req.get('max_age_days')
-        adequate = [(e, d) for e, d in matches if not age or d and 0 <= (as_of - d).days <= age]
-        result.metadata['report_checks'][key] = {'requirement': req, 'satisfied': bool(adequate)}
+        adequate = [row for row in matches if row['patient_matched'] and row['content_present'] and not row['withdrawn']
+                    and (not req.get('require_final') or row['status']=='final' or row.get('final_confirmed'))
+                    and (not age or (dated:=parse_date(row['study_date'])) and 0<=(as_of-dated).days<=age)]
+        result.metadata['report_checks'][key] = {'requirement': req, 'satisfied': bool(adequate), 'matches':matches}
+        for row in matches:
+            if row['status'] in ('preliminary','partial','corrected','amended','appended','unverified'):
+                add('report_status_review','report_inventory',req['name']+': report status '+row['status']+'. Inspect the supplied version.',False,[Evidence.model_validate(row['evidence'])])
         if not adequate:
             facts.states['report_inventory'] = 'report_absent'
-            add('missing_report', 'report_inventory', 'Required report not attached, not patient-matched, or not verified' + (f' within {age} days' if age else '') + ': ' + req['name'] + '.', evidence=[e for e, _ in matches])
+            add('missing_report', 'report_inventory', 'Required report not attached, not patient-matched, withdrawn, or not verified' + (f' within {age} days of the investigation' if age else '') + (' as final' if req.get('require_final') else '') + ': ' + req['name'] + '.', evidence=[Evidence.model_validate(row['evidence']) for row in matches])
             result.metadata['verification_needed'].append({'check': key, 'field': 'report_inventory', 'message': 'Verify actual report: ' + req['name']})

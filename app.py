@@ -13,15 +13,19 @@ import streamlit as st
 from referral_bot.storage import Store
 from referral_bot.documents import PDF_LOCK
 from referral_bot.extraction import MODEL, REFINED_MODEL
-from referral_bot.service import add_upload, process, diagnostics
-from referral_bot.models import CaseReview, Evidence, FIELDS, GROUPS, SCHEMA_VERSION, unassessed_fields
+from referral_bot.service import add_upload, process, diagnostics, change_date_order, confirm_attachment_identity
+from referral_bot.models import CaseReview, Candidate, Evidence, FIELDS, GROUPS, SCHEMA_VERSION, unassessed_fields
 from referral_bot.rules import review, intake_summary, load_policy
 from referral_bot.policy import policy_digest
 from referral_bot.completeness import make_verification, VERIFICATION_FIELDS
+from referral_bot.intake_bundle import assessment_current
 from referral_bot.checklist_ui import render_office_checklist
+from referral_bot.workspace_ui import (ProcessingProgress, ObservedOllama, recent_call_times,
+                                      saved_progress, progress_html, copy_button_html, plain_error)
+from referral_bot.next_steps import plan as next_step_plan, request_text, title as issue_title, item_key
 from referral_bot.workbench import (GROUP_LABELS, LONG_FIELDS, field_label, group_for,
                                     make_draft, draft_changed, apply_draft_change, queue_status, source_text,
-                                    rebase_draft, field_sections)
+                                    rebase_draft, field_sections, referral_details_text)
 
 ROOT = Path(__file__).resolve().parent
 ACTIVE_MODEL = os.environ.get('REFERRAL_MODEL', MODEL)
@@ -34,6 +38,22 @@ st.html(ROOT / 'assets/workbench.css')
 
 def safe_text(value):
     return re.sub(r'([\\`*_{}\[\]()#+.!|<>-])', r'\\\1', str(value))
+
+
+# How each field's state reads on screen: (tone, words). "check" is the only tone that stands out.
+FIELD_STATES = {
+    'found': ('ok', '✓ Found'), 'explicitly_none': ('ok', '✓ Stated as none'),
+    'not_found': ('quiet', 'Not found in the documents'), 'not_applicable': ('quiet', 'Marked not applicable'),
+    'not_assessed': ('quiet', 'Not checked yet'),
+    'unverified': ('check', '⚠ Check this: a value was read but could not be confirmed'),
+    'conflicting': ('check', '⚠ Check this: two different values were found'),
+    'report_absent': ('check', '⚠ Mentioned, but the report was not supplied'),
+    'unreadable': ('check', '⚠ A document could not be read'),
+}
+
+
+def plural(count, noun):
+    return f'{count} {noun}' + ('' if count == 1 else 's')
 
 
 @st.cache_resource
@@ -75,7 +95,7 @@ def select_case(case_id=None):
     if case_id and case_id != st.session_state.get('case_id'):
         st.session_state['source_open_' + case_id] = False
     st.session_state.case_id = case_id
-    st.session_state.scroll_request = ('referral-header' if case_id else 'workspace-start', time.monotonic_ns())
+    st.session_state.scroll_request = ('referral-header' if case_id else 'processing-status', time.monotonic_ns())
     if case_id is None:
         st.session_state.queue_mode = 'all'
     st.session_state.upload_generation = st.session_state.get('upload_generation', 0) + 1
@@ -216,14 +236,38 @@ def discard_draft(draft_key):
     st.session_state.pop('draft_save_error', None)
 
 
-def run_processing(case_id):
-    with st.status('Reading documents and checking the referral…', expanded=True) as status:
-        try:
-            process(store, case_id, engine, progress=st.write)
-            status.update(label='Extraction finished — check the source and results', state='complete')
-        except Exception as exc:
-            status.update(label='Processing needs attention', state='error')
-            st.error(safe_text(exc))
+def show_processing_progress(data):
+    with processing_slot.container():
+        st.html('<span id="processing-status" class="jump-anchor" tabindex="-1"></span>')
+        st.iframe(progress_html(data),height=110,tab_index=-1)
+
+
+def new_processing_progress():
+    tracker=ProcessingProgress(show_processing_progress,recent_call_times(store,ACTIVE_MODEL))
+    tracker.publish()
+    st.session_state.scroll_request=('processing-status',time.monotonic_ns())
+    scroll_to_requested_section()
+    return tracker
+
+
+def run_processing(case_id, tracker=None):
+    tracker=tracker or new_processing_progress()
+    client=None
+    try:
+        client=ObservedOllama(tracker,model=ACTIVE_MODEL)
+        tracker.plan([d for d in store.documents(case_id) if d.status!='excluded'],client.chunk_chars)
+        freed=client.free_graphics_card() if engine=='ollama' else []
+        result=process(store,case_id,engine,client=client,progress=tracker.service_message)
+        tracker.finish()
+        share=(result.metadata.get('graphics_card') or {}).get('model_share_on_card')
+        if freed: st.toast('Freed the graphics card first by unloading: '+', '.join(freed))
+        if share is not None and share<.99:
+            st.warning(f'Only {round(share*100)}% of the AI model fitted on the graphics card, so this run was slow. Close other programs that use the graphics card, then process again.')
+    except Exception as exc:
+        tracker.finish(exc)
+        st.error(safe_text(exc))
+    finally:
+        if client is not None:client.session.close()
 
 
 def attach_documents(case_id=None, disabled=False):
@@ -240,14 +284,16 @@ def attach_documents(case_id=None, disabled=False):
     cid = case_id or store.new_case()
     st.session_state.case_id = cid
     changed = False
-    for upload in uploads:
+    tracker=new_processing_progress()
+    for index,upload in enumerate(uploads):
+        tracker.reading(upload.name,index,len(uploads))
         try:
             changed |= add_upload(store, cid, upload.name, upload.getvalue())
         except (ValueError, OSError) as exc:
             st.error(safe_text(f'{upload.name}: {exc}'))
     st.session_state.last_upload = upload_key
     if changed:
-        run_processing(cid)
+        run_processing(cid,tracker)
     st.rerun()
 
 
@@ -262,6 +308,11 @@ def render_source(documents, raw, case_id, revision):
         field = st.selectbox('Find evidence for', FIELDS, format_func=field_label, key='evidence_' + case_id,
             on_change=lambda: st.session_state.pop('source_selection_' + case_id, None))
         candidates = [c for c in raw.facts.candidates if c.field == field and c.evidence.document_id in active_by_id] if raw else []
+        if raw:
+            for item in raw.facts.rejected_candidates:
+                candidate=Candidate.model_validate(item['candidate'])
+                if candidate.field==field and candidate.evidence.document_id in active_by_id and not any(c.evidence==candidate.evidence for c in candidates):
+                    candidates.append(candidate)
         ev = 0
         if len(candidates) > 1:
             ev = st.selectbox('Evidence passage', range(len(candidates)),
@@ -293,6 +344,8 @@ def render_source(documents, raw, case_id, revision):
     st.caption(f'{doc.filename} · Page {number} of {len(doc.pages)}')
     if on_page:
         st.caption(f'{field_label(field)} · Page {number}, lines {on_page.line}–{on_page.end_line or on_page.line}')
+        if raw and any(Evidence.model_validate(item['candidate']['evidence'])==on_page for item in raw.facts.rejected_candidates):
+            st.warning('This passage contains a withheld reading. Check the original before entering a correction; highlighted OCR is not a verified fact.')
     else:
         st.caption('No extracted evidence for this field on the displayed page. Inspect the source before adding a value.')
     for warning in page.warnings:
@@ -302,7 +355,7 @@ def render_source(documents, raw, case_id, revision):
     with source_tab:
         full = st.checkbox('Show full page', value=not bool(on_page), key=prefix + '_full')
         st.html(source_text(page, on_page, full))
-        st.caption('Highlighted text supports the selected field. OCR text may contain recognition errors.')
+        st.caption('Highlighted text locates the source passage. OCR text may contain recognition errors.')
     with original_tab:
         if original_tab.open:
             original_path = DATA / doc.original_path
@@ -317,7 +370,7 @@ def render_source(documents, raw, case_id, revision):
                 key=prefix + '_original', icon=':material/download:', on_click='ignore')
 
 
-store = initialize(str(DATA), 4)
+store = initialize(str(DATA), 5)  # raise this number whenever Store gains a method, so a running app rebuilds it
 st.session_state.setdefault('review_drafts', {})
 st.session_state.setdefault('active_drafts', {})
 st.session_state.setdefault('queue_mode', 'all')
@@ -338,7 +391,11 @@ if current and (case is None or case['deleted_at'] is not None):
 cases = store.list_cases(trashed=st.session_state.queue_mode == 'trash')
 result = CaseReview.model_validate_json(case['result']) if case and case['result'] else None
 policy = load_policy()
-current_checklist = bool(result and result.schema_version >= SCHEMA_VERSION and result.metadata.get('policy_digest') == policy_digest(policy))
+try:
+    current_checklist = assessment_current(result,policy_digest(policy))
+except (ValueError,OSError) as exc:
+    current_checklist = False
+    st.error(str(exc))
 if result and result.schema_version < SCHEMA_VERSION:
     for field in unassessed_fields(result.schema_version):
         result.facts.states[field] = 'not_assessed'
@@ -390,23 +447,43 @@ with st.sidebar:
             with st.container(key='queue_list'):
                 if st.session_state.queue_mode == 'trash':
                     st.caption(f'{len(filtered)} recoverable referral{"s" if len(filtered) != 1 else ""}. Restore from the main workspace.')
+                # The queue is grouped by what each referral needs, so it reads as a few short lists.
+                filenames = store.first_filenames()
+                today = datetime.now().astimezone().date()
+                groups = {'To do': [], 'Waiting on the referrer': [], 'Could not be read': [], 'Reviewed': []}
                 for entry in ([] if st.session_state.queue_mode == 'trash' else filtered[:50]):
                     status = 'Unsaved changes' if st.session_state.dirty_cases.get(entry['id']) else 'Recoverable edits' if entry['id'] in recoverable_cases else queue_status(entry)
-                    label = '**' + safe_text(entry['title']) + '**  \n' + status
-                    st.button(label, key='case_' + entry['id'], on_click=select_case,
-                        args=(entry['id'],), type='primary' if entry['id'] == current else 'secondary', width='stretch')
+                    group = ('Reviewed' if status == 'Reviewed' else 'Waiting on the referrer' if status == 'Waiting on referrer'
+                             else 'Could not be read' if status in ('Processing failed', 'Processing interrupted', 'Not processed', 'Waiting to process') else 'To do')
+                    groups[group].append((entry, status))
+                for group, entries in groups.items():
+                    if not entries: continue
+                    # The heading is drawn by the stylesheet on this keyed container. An extra unkeyed
+                    # element here makes Streamlit lose the Trash click, so none is added.
+                    box = st.container(key='queue_group_' + group.split()[0].lower())
+                    for entry, status in entries:
+                        # A referral with no patient name yet is named by its file; the time tells apart repeats.
+                        name = entry['title']
+                        if name in ('Untitled referral', 'Identity unresolved') and filenames.get(entry['id']):
+                            name = filenames[entry['id']]
+                        when = datetime.fromisoformat(entry['updated']).astimezone()
+                        changed = when.strftime('%I:%M %p').lstrip('0') if when.date() == today else when.strftime('%d %b').lstrip('0')
+                        label = '**' + safe_text(name if len(name) <= 34 else name[:31] + '…') + '**  \n' + status + ' · ' + changed
+                        with box:
+                            st.button(label, key='case_' + entry['id'], on_click=select_case,
+                                args=(entry['id'],), type='primary' if entry['id'] == current else 'secondary', width='stretch')
                 if not filtered:
                     st.caption('No matching referrals.' if cases else 'Attach a referral to get started.')
                 if len(filtered) > 50:
                     st.caption('Showing 50 newest matches. Search to find an older referral.')
             with st.expander('Local setup and diagnostics', expanded=st.session_state.get('show_setup', False)):
-                st.caption(MODEL_LABEL + (' · thinking off · experimental' if ACTIVE_MODEL == REFINED_MODEL else ' · thinking enabled') + ' · local inference')
-                engine_name = st.radio('Evaluation engine', [MODEL_LABEL, 'Deterministic baseline'],
-                    help='The baseline is an explicit comparison engine, not a model replacement.')
+                st.caption(MODEL_LABEL + (' · thinking enabled' if os.environ.get('REFERRAL_THINKING', '0' if ACTIVE_MODEL == REFINED_MODEL else '1') == '1' else ' · thinking off') + (' · experimental' if ACTIVE_MODEL == REFINED_MODEL else '') + ' · local inference')
+                engine_name = st.radio('How documents are read', ['AI and rules (recommended)', 'Rules only, no AI'],
+                    help='"Rules only" is faster and reads labelled forms, but leaves anything written in sentences for you to fill in.')
                 if st.button('Check local setup'):
                     st.json(diagnostics(DATA))
             st.caption('Local processing · Staff review required')
-engine = 'baseline' if engine_name == 'Deterministic baseline' else 'ollama'
+engine = 'baseline' if engine_name == 'Rules only, no AI' else 'ollama'
 
 if st.session_state.queue_mode == 'setup':
     st.button('Back to referral' if current else 'Back to referrals', on_click=change_queue, args=('all',))
@@ -421,6 +498,9 @@ st.html('<div class="workbench-topbar"><span>Referrals <span class="chevron">/</
 with st.container(key='flash_notice'):
     if st.session_state.get('flash'):
         st.info(safe_text(st.session_state.pop('flash')))
+processing_slot=st.empty()
+if st.session_state.queue_mode!='trash':
+    show_processing_progress(saved_progress(store,case))
 if st.session_state.get('last_trashed'):
     deleted_id, deleted_title = st.session_state.last_trashed
     with st.container(key='undo_notice'):
@@ -474,7 +554,11 @@ processing = case['status'] == 'processing'
 with st.container(key='case_header'):
     heading, packet, deletion = st.columns([3.5, 1.3, 1.15], vertical_alignment='center')
     with heading:
-        st.title(safe_text(case['title']), anchor='referral-header')
+        # A referral with no patient name yet is headed by its file name, as it is in the queue.
+        heading_name = case['title']
+        if heading_name in ('Untitled referral', 'Identity unresolved') and documents:
+            heading_name = documents[0].filename
+        st.title(safe_text(heading_name), anchor='referral-header')
         meta = [result.facts.values.get(f) for f in ('patient_dob', 'patient_local_id', 'requested_specialty')] if result else []
         st.caption(safe_text(' · '.join(str(v) for v in meta if v) or 'Referral packet'))
     with packet:
@@ -493,7 +577,7 @@ with st.container(key='case_header'):
     if st.session_state.get('delete_pending') == current:
         confirm_delete(current)
     reviewed_state = case['approved_revision'] is not None and case['approved_revision'] == case['revision'] and not dirty
-    st.caption(('Review saved' if reviewed_state else 'Review needed') + ' · ' + case['status'].replace('_', ' '))
+    st.caption(('Review saved' if reviewed_state else 'Review needed') + ' · ' + queue_status(case).lower())
     if dirty:
         st.info('Unsaved changes—save to refresh checks. Save or discard edits before deleting or changing the packet.')
     elif processing:
@@ -531,6 +615,21 @@ if other_drafts:
                 st.rerun()
 
 raw = CaseReview.model_validate_json(case['raw_result']) if case['raw_result'] else result
+if result and not current_checklist:
+    # Say why the case is read-only and put the way out where staff are looking.
+    with st.container(key='update_notice'):
+        notice, action = st.columns([5, 1.6], vertical_alignment='center')
+        notice.markdown('**This referral needs updating before you can edit or save it.** It was read before the app or the office '
+                        'checklist last changed. Updating reads the documents again and takes about a minute. What you see below is the earlier reading.')
+        if action.button('Update this referral', key='update_case', type='primary', width='stretch',
+                         disabled=(dirty and not stale_draft) or processing):
+            run_processing(current)
+            st.rerun()
+if result and result.metadata.get('supporting_documents_only'):
+    st.warning('Supporting report received — referral request needed')
+    st.caption('None of the uploaded files is a referral letter or form. Patient details and clinical information read from them '
+               'are shown below; each report\'s own details (requesting clinician, facility, prescriber) are under '
+               '"Report details" in the Documents panel. Upload the referral request to complete the case.')
 usable = result is not None
 priority = {'mixed_patient_packet': 0, 'attachment_patient_mismatch': 0, 'attachment_identity': 0,
             'processing_error': 1, 'incomplete_document': 1, 'conflict': 2, 'missing': 4}
@@ -556,27 +655,141 @@ def issue_row(issue, key):
             open_source(current, issue.field, evidence[0].model_dump())
 
 
+def found_in(evidence):
+    names = {d.document_id: d.filename for d in documents}
+    places = list(dict.fromkeys(f'{names.get(e.document_id, "document")} p.{e.page} line {e.line}' for e in evidence))
+    return ('Found in ' + str(len(places)) + ' places: ' if len(places) > 1 else 'Found in ') + '; '.join(places)
+
+
+def render_next_step():
+    """One verdict, the items to ask the referrer for, the items staff can settle, and two actions."""
+    steps = next_step_plan(result)
+    revision = str(case['revision'])
+    with st.container(key='next_step_card'):
+        st.html('<h2 id="next-step" tabindex="-1">' + escape(steps['headline']) + '</h2>')
+        # How far along this referral is, counted against the office's required details.
+        needed = [] if result.metadata.get('supporting_documents_only') else list(policy['required_referral_fields'])
+        if needed:
+            have = sum(1 for f in needed if result.facts.values.get(f))
+            st.progress(have / len(needed), text=f'{have} of {len(needed)} required details found')
+        last = store.latest_next_step(current)
+        if last:
+            when = datetime.fromisoformat(last['at']).astimezone().strftime('%b %d, %Y · %I:%M %p')
+            st.caption(('Information requested from ' + (last.get('recipient') or 'the referrer') if last['decision'] == 'request'
+                        else 'Staff chose to proceed') + f' · {plural(len(last["items"]), "open item")} · {when}')
+        chosen = []
+        if steps['ask']:
+            st.markdown('**Ask the referrer for**')
+            for index, issue in enumerate(steps['ask']):
+                with st.container(key=f'next_ask_{index}'):
+                    tick, text, action = st.columns([0.5, 8, 1.6], vertical_alignment='top')
+                    if tick.checkbox('Include', value=True, key=f'ask_{current}_{revision}_{index}_{item_key(issue)}', label_visibility='collapsed'):
+                        chosen.append(issue)
+                    text.markdown('**' + safe_text(issue_title(issue)) + '**')
+                    text.caption(safe_text(issue.message))
+                    if issue.evidence:
+                        text.caption(safe_text(found_in(issue.evidence)))
+                    evidence = issue.evidence or [c.evidence for c in raw.facts.candidates if c.field == issue.field]
+                    if evidence and action.button('View source', key=f'next_ask_source_{index}', width='stretch'):
+                        open_source(current, issue.field if issue.field in FIELDS else None, evidence[0].model_dump())
+        if steps['here']:
+            st.markdown('**You can resolve here** — no need to contact the referrer')
+            for index, issue in enumerate(steps['here']):
+                with st.container(key=f'next_here_{index}'):
+                    text, action = st.columns([8.5, 2.6], vertical_alignment='center')
+                    text.markdown('**' + safe_text(issue_title(issue)) + '**')
+                    text.caption(safe_text(issue.message))
+                    if issue.evidence:
+                        text.caption(safe_text(found_in(issue.evidence)))
+                    if text.checkbox('Ask the referrer instead', key=f'here_{current}_{revision}_{index}_{item_key(issue)}'):
+                        chosen.append(issue)
+                    document_ids = list(dict.fromkeys(e.document_id for e in issue.evidence))
+                    if issue.code == 'date_ambiguous' and document_ids:
+                        day, month = action.columns(2)
+                        for column, order, label in ((day, 'DMY', 'Day/Month'), (month, 'MDY', 'Month/Day')):
+                            if column.button(label, key=f'next_date_{order}_{index}', width='stretch',
+                                             disabled=dirty or processing, help='Read numeric dates in this document as ' + label.lower()):
+                                try:
+                                    # One choice settles the date wherever it appears; each change bumps the revision.
+                                    for document_id in document_ids:
+                                        change_date_order(store, current, document_id, order, expected_revision=store.get(current)['revision'])
+                                    st.session_state.flash = 'Dates read as ' + label.lower() + '. No model call was made.'
+                                    st.rerun()
+                                except ValueError as exc:
+                                    st.error(safe_text(exc))
+                    elif issue.code == 'attachment_identity':
+                        patient = result.facts.values.get('patient_name')
+                        if action.button('Confirm patient', key=f'next_identity_{index}', width='stretch', type='primary',
+                                         disabled=dirty or processing,
+                                         help='Confirm this document belongs to ' + (patient or 'this patient')
+                                              + '. Its clinical details are then filled in. Check the name and date of birth against the original first.'):
+                            try:
+                                confirm_attachment_identity(store, current, issue.field, expected_revision=case['revision'])
+                                st.session_state.flash = 'Patient confirmed. Clinical details from this document are now filled in.'
+                                st.rerun()
+                            except ValueError as exc:
+                                st.error(safe_text(exc))
+                    elif issue.field in FIELDS and action.button('Review field', key=f'next_here_field_{index}', width='stretch'):
+                        focus_field(current, issue.field)
+                    elif issue.evidence and action.button('View source', key=f'next_here_source_{index}', width='stretch'):
+                        open_source(current, evidence=issue.evidence[0].model_dump())
+        open_items = [item_key(i) for i in steps['ask'] + steps['here']]
+        referrer = steps['referrer'] or 'the referrer'
+        go, ask = st.columns(2)
+        # One filled button on the page: "Request" when something must be asked for, otherwise "Save reviewed" below.
+        if go.button('Proceed without asking' if open_items else 'Proceed with this referral', key='next_continue', width='stretch', disabled=processing,
+                     help='Record that you are proceeding with this referral' + (' with the open items noted.' if open_items else '.')):
+            store.record_next_step(current, 'continue', open_items)
+            st.session_state.flash = 'Recorded: proceeding with this referral' + (f' ({plural(len(open_items), "open item")} noted).' if open_items else '.')
+            st.session_state.scroll_request = ('referral-details', time.monotonic_ns())
+            st.rerun()
+        if ask.button(f'Request missing info from {referrer}', key='next_request', width='stretch', disabled=processing or not chosen,
+                      type='primary' if steps['verdict'] == 'ask' else 'secondary',
+                      help='Prepare a request for the ticked items. Nothing is sent automatically.'):
+            text = request_text(result, chosen)
+            store.record_next_step(current, 'request', [item_key(i) for i in chosen], steps['referrer'], text)
+            st.rerun()
+        if last and last['decision'] == 'request' and last.get('request'):
+            st.markdown('**Request for ' + safe_text(last.get('recipient') or 'the referrer') + '** · copy it into your email or fax. Nothing was sent.')
+            st.text_area('Request text', last['request'], height=220, key=f'next_request_text_{current}_{last["at"]}', label_visibility='collapsed')
+            copy_col, download_col = st.columns(2)
+            with copy_col:
+                st.iframe(copy_button_html(last['request'], label='Copy request', done='Request copied.',
+                                           aria='Copy the information request'), height=96)
+            download_col.download_button('Download request', last['request'], file_name='clear-leaf-information-request.txt',
+                                         key='next_request_download', width='stretch', on_click='ignore')
+
+
+if result and usable:
+    render_next_step()
+
 with st.container(key='attention'):
-    st.html('<h2 id="referral-issues" tabindex="-1">Missing information and issues</h2>')
+    st.html('<h2 id="referral-issues" tabindex="-1">Checks on this referral</h2>')
     if result:
-        st.caption(f'{len(required)} required · {len(informational)} additional checks · Staff review required')
+        needs = [field_label(f)+': '+result.facts.values[f] for f in ('preferred_language','interpreter_needed') if result.facts.values.get(f)]
+        if needs:
+            st.write('Documented communication needs · '+' · '.join(needs))
+        # The items that must be resolved are listed once, in the summary above; they are not repeated here.
         if required:
-            st.markdown('**Required attention**')
-            for index, issue in enumerate(required):
-                issue_row(issue, 'required_' + str(index))
+            st.write(f'{plural(len(required), "item")} to resolve {"is" if len(required) == 1 else "are"} listed in the summary above.')
         else:
-            st.write('Configured required checks satisfied—staff review required.' if current_checklist else 'Historical checklist result. Expanded checks are not assessed.')
-            if informational:
-                st.caption('Additional checks and unverified applicability remain below.')
+            st.write('Nothing required is missing. A staff review is still needed.' if current_checklist else 'These checks are from the earlier reading. Update this referral to bring them up to date.')
+        if informational:
+            st.caption(f'{plural(len(informational), "other thing")} to check {"is" if len(informational) == 1 else "are"} listed below.')
         if result.metadata.get('corrections_need_reconfirmation'):
             st.warning('Retained corrections need reconfirmation against this updated packet.')
     if not result:
-        st.warning('No current extraction is available. Open Documents and recovery below to check errors and retry processing.')
-    if result and not current_checklist:
-        st.warning('Expanded checks: Not assessed under the current checklist. The saved review is preserved. Recheck the originals to apply the new fields and requirements.')
-        if st.button('Recheck expanded checklist', disabled=(dirty and not stale_draft) or processing):
+        # The worst moment in the app: say what happened in plain words and put the way forward right here.
+        problem = store.latest_job_error(current)
+        st.warning(('This referral could not be read. ' + plain_error(problem)) if case['status'] in ('processing_failed', 'interrupted')
+                   else 'This referral has not been read yet.')
+        st.write('Your documents are safe. Try again; if it keeps failing, open "Local setup and diagnostics" on the left, choose "Rules only, no AI", and try once more.')
+        if st.button('Try again', key='retry_reading', type='primary', disabled=(dirty and not stale_draft) or processing):
             run_processing(current)
             st.rerun()
+        if problem:
+            with st.expander('Technical details (for support)'):
+                st.code(problem, language=None, wrap_lines=True)
     if current_checklist and not result.metadata.get('specialty_requirements_configured'):
         st.caption('Specialty record requirements are not configured. Explicitly requested records are still checked. Configure office requirements in Setup.')
     warnings = [(doc, page, warning) for doc in documents if doc.status != 'excluded'
@@ -601,17 +814,57 @@ if informational:
 
 if usable:
     with st.container(key='details_panel'):
-        st.html('<h2 id="referral-details">Referral details</h2>')
+        detail_heading,detail_copy=st.columns([3,1.4],vertical_alignment='center')
+        detail_heading.html('<h2 id="referral-details">Referral details</h2>')
+        copy_disabled=dirty or not current_checklist or stale_draft or processing
+        with detail_copy:
+            st.iframe(copy_button_html(referral_details_text(result,documents,case['updated']) if not copy_disabled else '',copy_disabled),height=96)
+        st.caption('Save changes before copying referral details.' if dirty else 'Update this referral before copying its details.' if copy_disabled else 'Copies all populated saved details across every group.')
         st.session_state.setdefault('group_' + current, 'Patient')
         group = st.segmented_control('Information group', list(GROUP_LABELS), required=True,
             key='group_' + current, label_visibility='collapsed', width='stretch') or 'Patient'
-        for section, fields in field_sections(group).items():
-            if section:
-                st.subheader(section)
+        if group=='Reports' and result.metadata.get('report_checks'):
+            with st.expander('Required report evidence'):
+                for report_key,check in result.metadata['report_checks'].items():
+                    requirement=check['requirement']
+                    criteria=[]
+                    if requirement.get('require_final'): criteria.append('final report required')
+                    if requirement.get('max_age_days'): criteria.append('investigation within '+str(requirement['max_age_days'])+' days')
+                    st.write(requirement['name']+(' · '+', '.join(criteria) if criteria else ' · Supplied-content check')+(' · Satisfied' if check['satisfied'] else ' · Unresolved'))
+                    if not check.get('matches'):
+                        st.caption('No recognizable supplied report content. A mention or cover-sheet claim is insufficient.')
+                    for index,row in enumerate(check.get('matches',[])):
+                        st.caption(f"Status: {row['status']} · Patient matched: {'yes' if row['patient_matched'] else 'unverified'} · Content: {'present' if row['content_present'] else 'unverified'}")
+                        st.caption(f"Study/specimen date: {row.get('study_date') or 'unverified'} · Issue date: {row.get('issue_date') or 'unverified'}"+(' · Finality confirmed by staff' if row.get('final_confirmed') else ''))
+                        for warning in row.get('warnings',[]): st.caption(warning)
+                        if st.button('View report source',key=f'report_source_{report_key}_{index}'):
+                            open_source(current,'report_inventory',row['evidence'])
+        # Fields with a value or something to check come first; the rest fold away so the page is not
+        # mostly empty boxes. A field that staff are sent to (an issue, or back from its source) is never folded.
+        flagged = {i.field for i in result.issues if not i.resolved} | {st.session_state.get('evidence_' + current)}
+        source_lines = {}
+        for candidate in (raw.facts.candidates if raw else []):
+            source_lines.setdefault(candidate.field, []).append(candidate.evidence)
+        def worth_showing(field):
+            return bool(draft['values'][field]) or field in flagged or result.facts.states.get(field, 'not_found') not in ('not_found', 'not_assessed')
+        def field_rows(fields, prefix):
             step = 1 if group in ('Clinical', 'Reports') else 2
             for offset in range(0, len(fields), step):
-                row_fields = fields[offset:offset + step]
-                with st.container(key='details_row_' + section + '_' + str(offset)):
+                yield fields[offset:offset + step], prefix + str(offset)
+        for section, all_fields in field_sections(group).items():
+            if section:
+                st.subheader(section, anchor=False)
+            # In a checking task an empty field is information ("the referral did not say"), so every
+            # field stays in view. Only the insurance and authorisation groups fold when nothing was found.
+            present = [f for f in all_fields if worth_showing(f)] if section in ('Coverage', 'Authorization') else list(all_fields)
+            absent = [f for f in all_fields if f not in present]
+            if not present:
+                st.caption('Nothing was found for this section.')
+            for prefix, fields in (('', present), ('absent_', absent)):
+              if not fields: continue
+              holder = st.expander(f'Not found in the documents ({len(fields)}) — open to fill in by hand', key=f'absent_{current}_{group}_{section}') if prefix else st.container()
+              for row_fields, row_key in field_rows(fields, prefix):
+                with holder, st.container(key='details_row_' + section + '_' + row_key):
                     columns = st.columns(len(row_fields), gap='large')
                     for field, column in zip(row_fields, columns):
                         with column, st.container(key='field_' + field):
@@ -623,10 +876,37 @@ if usable:
                                 args=(draft_key, 'values', widget_key, field), **({'height': 100} if field in LONG_FIELDS else {}))
                             if source_col.button('Source', key='source_' + field, help='Show evidence for ' + field_label(field), width='stretch'):
                                 open_source(current, field)
-                            status = result.facts.states.get(field, 'not_found').replace('_', ' ')
+                            # A field that needs a look stands out with an icon, words and colour; the rest stay quiet.
+                            state = result.facts.states.get(field, 'not_found')
+                            tone, words = FIELD_STATES.get(state, ('quiet', state.replace('_', ' ').capitalize()))
+                            if state == 'not_found' and field in policy['required_referral_fields'] and not result.metadata.get('supporting_documents_only'):
+                                tone, words = 'check', '⚠ Missing: needed for this referral'
                             if draft['values'][field] != (result.facts.values.get(field) or ''):
-                                status = 'Unsaved staff correction'
-                            value_col.caption(status.capitalize())
+                                tone, words = 'edit', '✎ Your change, not saved yet'
+                            value_col.html('<div class="field-state state-' + tone + '">' + escape(words) + '</div>')
+                            # Where the value came from, shown with the value so nobody has to scroll to check it.
+                            cited = source_lines.get(field, [])
+                            if not (cited and draft['values'][field]):
+                                # Always the same number of elements per field, so the page structure never shifts.
+                                value_col.html('<div class="field-source none"></div>')
+                            else:
+                                quote = ' '.join(cited[0].quote.split())
+                                value_col.html('<div class="field-source">In the document, page ' + str(cited[0].page) + ', line ' + str(cited[0].line) + ': “'
+                                               + escape(quote if len(quote) <= 170 else quote[:167] + '…') + '”'
+                                               + (' <span>and ' + plural(len(cited) - 1, 'other place') + '</span>' if len(cited) > 1 else '') + '</div>')
+                            for warning in result.metadata.get('field_source_warnings',{}).get(field,[]):
+                                value_col.caption('Check original · '+'; '.join(warning['messages']))
+                            if field in result.metadata.get('currentness',{}):
+                                info=result.metadata['currentness'][field]
+                                value_col.caption(info['state'].replace('_',' ').capitalize()+(' · List review date: '+info['documented_review_date'] if info.get('documented_review_date') else '')+(' · Staff confirmation: '+info['staff_confirmed_at'] if info.get('staff_confirmed_at') else ''))
+                            entries=[entry for entry in result.metadata.get('medication_entries',[]) if entry['field']==field]
+                            if entries:
+                                with st.expander('Documented medication entries ('+str(len(entries))+')'):
+                                    st.caption('Source entries retain historical/change wording. They do not establish a reconciled current list.')
+                                    for entry_index,entry in enumerate(entries):
+                                        st.write(entry['value'])
+                                        if st.button('View entry source',key=f'medication_source_{field}_{entry_index}'):
+                                            open_source(current,field,entry['evidence'])
     st.html('<span class="jump-anchor" id="review-decisions" tabindex="-1"></span>')
     with st.expander('Review decisions and note', expanded=True):
         na_key = 'draft_' + draft_key + '_na'
@@ -668,6 +948,10 @@ if usable:
                             on_change=update_draft,args=(draft_key,'verification_documents',doc_key,cid))
                         st.number_input('Verified report page',min_value=1,value=draft['verification_pages'].get(cid,1),step=1,key=page_key,
                             on_change=update_draft,args=(draft_key,'verification_pages',page_key,cid))
+                        if result.metadata.get('report_checks',{}).get(cid,{}).get('requirement',{}).get('require_final'):
+                            final_key=key+'_final'
+                            st.checkbox('I verified that this report is final',value=draft['verification_finals'].get(cid,False),key=final_key,
+                                on_change=update_draft,args=(draft_key,'verification_finals',final_key,cid))
     if dirty:
         recovery_copy = next((r for r in working_drafts if r['id'] == draft_key), None)
         st.caption('Unsaved changes · Recovery copy saved on this PC at ' + datetime.fromisoformat(recovery_copy['updated']).astimezone().strftime('%I:%M:%S %p')
@@ -677,7 +961,7 @@ if usable:
 
     with st.container(key='workbench_actions'):
         status_col, save_col, copy_col, export_col, reviewed_col = st.columns([1.25, 1, 1.25, 1.3, 1.1], vertical_alignment='center')
-        status_col.caption('Unsaved changes' if dirty else 'Expanded checks not assessed' if not current_checklist else ('Review saved' if reviewed_state else f'{len(required)} required item{"s" if len(required) != 1 else ""} to resolve' if required else 'Staff review required'))
+        status_col.caption('Unsaved changes' if dirty else 'Update this referral to edit or save' if not current_checklist else ('Review saved' if reviewed_state else f'{len(required)} required item{"s" if len(required) != 1 else ""} to resolve' if required else 'Staff review required'))
         saved = save_col.button('Save changes', key='save_changes', width='stretch', disabled=not current_checklist or stale_draft or processing)
         with copy_col.popover('Copy intake summary', icon=':material/content_copy:', disabled=dirty or not current_checklist, width='stretch'):
             st.caption('Last saved information. Use the copy control on the text below.')
@@ -686,7 +970,8 @@ if usable:
             st.download_button('Export intake summary', summary, file_name='clear-leaf-intake-summary.txt', mime='text/plain', on_click='ignore')
         export_col.download_button('Export information request', result.draft or 'No required missing-information request identified. Staff review required.',
             file_name='clear-leaf-information-request.txt', mime='text/plain', disabled=dirty or not current_checklist, width='stretch', on_click='ignore')
-        reviewed = reviewed_col.button('Save reviewed', key='save_reviewed', type='primary', width='stretch', disabled=not current_checklist or stale_draft or processing)
+        reviewed = reviewed_col.button('Save reviewed', key='save_reviewed', width='stretch',
+            type='secondary' if next_step_plan(result)['verdict'] == 'ask' else 'primary', disabled=not current_checklist or stale_draft or processing)
         if saved or reviewed:
             try:
                 if stale_draft:
@@ -701,7 +986,7 @@ if usable:
                 for check,value in draft['verifications'].items():
                     if value:
                         confirmations[check] = make_verification(check,value,draft['note'],effective,documents,policy,
-                            draft['verification_documents'].get(check),draft['verification_pages'].get(check,1))
+                            draft['verification_documents'].get(check),draft['verification_pages'].get(check,1),final=draft['verification_finals'].get(check,False))
                 if confirmations:
                     resolutions['staff_verifications'] = confirmations
                 if (corrections or resolutions) and not draft['note'].strip():
@@ -721,7 +1006,8 @@ if usable:
                 st.session_state.review_drafts.pop(draft_key, None)
                 st.session_state.active_drafts.pop(current, None)
                 st.session_state.pop('draft_save_error', None)
-                st.session_state.flash = 'Review saved.' if reviewed else 'Changes saved.'
+                st.session_state.flash = ('Review saved. This referral is now listed under Reviewed; nothing was sent to anyone.' if reviewed
+                                          else 'Changes saved. The review is not finished until you choose Save reviewed.')
                 st.rerun()
             except ValueError as exc:
                 st.error(safe_text(exc))
@@ -734,6 +1020,44 @@ if recovery.open:
             st.info('Save or discard your edits before adding, excluding, restoring or reprocessing documents.')
         for doc in documents:
             st.text(f'{doc.filename} · {doc.status} · {len(doc.pages)} pages')
+            order=st.selectbox('Numeric date order for '+doc.filename, [None,'auto','DMY','MDY'],
+                index=[None,'auto','DMY','MDY'].index(doc.date_order),key='date_order_'+doc.document_id+'_'+str(case['revision']),
+                format_func=lambda value: {None:'Use office setting','auto':'Ask when ambiguous','DMY':'Day / month / year','MDY':'Month / day / year'}[value],
+                disabled=dirty or processing or doc.status=='excluded')
+            if st.button('Apply date order',key='apply_date_order_'+doc.document_id,
+                         disabled=dirty or processing or doc.status=='excluded' or order==doc.date_order):
+                try:
+                    change_date_order(store,current,doc.document_id,order,expected_revision=case['revision'])
+                    st.session_state.flash='Dates checked again. Reconfirm staff decisions before saving. No model call was made.'
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(safe_text(exc))
+            if result:
+                document_details=result.facts.document_details.get(doc.document_id,{})
+                if document_details.get('facts'):
+                    with st.expander('Report details · '+doc.filename):
+                        for number,item in enumerate(document_details['facts']):
+                            text_col,source_col=st.columns([6,1],vertical_alignment='center')
+                            text_col.write(item['key'].replace('_',' ').capitalize()+': '+item['value'])
+                            assessment=item.get('date_assessment')
+                            if assessment: text_col.caption(assessment['iso'] or assessment['status']+' — choose the date order or check the source')
+                            if source_col.button('Source',key=f'document_detail_{doc.document_id}_{number}'):
+                                open_source(current,evidence=item['evidence'])
+                withheld=[item for item in result.facts.rejected_candidates if item['candidate']['evidence']['document_id']==doc.document_id]
+                if withheld:
+                    with st.expander('Withheld candidates · '+doc.filename):
+                        seen=set()
+                        for number,item in enumerate(withheld):
+                            c=item['candidate']; signature=(c['field'],c['value'],str(c['evidence']),item['reason'])
+                            if signature in seen: continue
+                            seen.add(signature)
+                            st.write(field_label(c['field'])+': '+c['value'])
+                            st.caption(item['reason'])
+                            if st.button('View source',key=f'withheld_{doc.document_id}_{number}'):
+                                open_source(current,evidence=c['evidence'])
+            coverage=result.metadata.get('extraction_coverage',{}).get(doc.document_id) if result else None
+            if coverage is not None:
+                st.caption('Extraction coverage: '+str(len(coverage))+' pages · '+str(sum(coverage.values()))+' source lines processed')
             if doc.error:
                 st.error(safe_text(doc.error))
             st.download_button('Download original', (DATA / doc.original_path).read_bytes,

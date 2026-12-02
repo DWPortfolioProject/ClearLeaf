@@ -1,4 +1,6 @@
-:root{--leaf-sidebar-width:320px;--leaf-ink:#22352e;--leaf-muted:#596b62;--leaf-green:#245b45;--leaf-line:#dce3dd;--leaf-sage:#edf2ed;--leaf-danger:#923c32;--leaf-danger-line:#c9aaa3;--leaf-danger-ground:#fff0ed}
+:root{--leaf-sidebar-width:320px;--leaf-action-inset:0px;--leaf-ink:#22352e;--leaf-muted:#596b62;--leaf-green:#245b45;--leaf-line:#dce3dd;--leaf-sage:#edf2ed;--leaf-danger:#923c32;--leaf-danger-line:#c9aaa3;--leaf-danger-ground:#fff0ed}
+/* Keep pointer targets out from under the expanded sidebar, including narrow desktops. */
+:root:has([data-testid="stSidebar"][aria-expanded="true"]){--leaf-action-inset:var(--leaf-sidebar-width)}
 .stApp{background:#f6f8f6;color:var(--leaf-ink);font-family:"Segoe UI",Arial,sans-serif}
 .stApp input,.stApp textarea,.stApp button,.stApp label{font-family:"Segoe UI",Arial,sans-serif}
 .stApp h1,.stApp h2,.stApp h3{font-family:"Segoe UI",Arial,sans-serif;color:var(--leaf-ink)}
@@ -84,14 +86,14 @@
 .source-line{display:grid;grid-template-columns:23px minmax(0,1fr);gap:5px;padding:7px 5px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .source-line.selected{background:#f9e6a6;border-radius:3px}
 .line-no{color:#6c766e;font-size:11px;font-variant-numeric:tabular-nums;user-select:none}
-.st-key-workbench_actions{position:fixed;left:var(--leaf-sidebar-width);right:0;bottom:0;width:calc(100vw - var(--leaf-sidebar-width))!important;box-sizing:border-box;z-index:8;background:#fff;border-top:1px solid var(--leaf-line);margin:0;padding:13px 24px;box-shadow:0 -4px 12px #00000005}
-.st-key-workbench_actions [data-testid="stHorizontalBlock"]{gap:9px}
-.st-key-workbench_actions button{min-height:43px;padding:8px 9px}
-.st-key-workbench_actions button p{font-size:12px}
-.st-key-workbench_actions [data-testid="stCaptionContainer"] p{font-size:11px}
-@media(min-width:1650px){:root{--leaf-sidebar-width:345px}[data-testid="stSidebar"]{width:345px!important;min-width:345px!important;max-width:345px!important}[data-testid="stMainBlockContainer"]{padding-inline:34px}.st-key-workbench_actions{padding-inline:34px}.source-line{font-size:14px}}
-@media(max-width:1350px){:root{--leaf-sidebar-width:295px}[data-testid="stSidebar"]{width:295px!important;min-width:295px!important;max-width:295px!important}[data-testid="stMainBlockContainer"]{padding-inline:18px}.st-key-workbench_actions{padding-inline:18px}.st-key-sidebar_layout [data-testid="stColumn"]:nth-child(2){padding-inline:10px}.st-key-workbench_actions button p{font-size:11px}.source-paper{padding:16px 12px}.panel-heading span{display:none}}
-@media(max-width:1050px){.workbench-topbar>span:last-child{display:none}.st-key-workbench_actions [data-testid="stHorizontalBlock"]{flex-wrap:wrap}.st-key-workbench_actions [data-testid="stColumn"]{min-width:130px}}
+:is(.st-key-workbench_actions,.st-key-setup_actions){position:fixed;left:var(--leaf-action-inset);right:0;bottom:0;width:calc(100vw - var(--leaf-action-inset))!important;box-sizing:border-box;z-index:8;background:#fff;border-top:1px solid var(--leaf-line);margin:0;padding:13px 24px;box-shadow:0 -4px 12px #00000005}
+:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stHorizontalBlock"]{gap:9px}
+:is(.st-key-workbench_actions,.st-key-setup_actions) button{min-height:43px;padding:8px 9px}
+:is(.st-key-workbench_actions,.st-key-setup_actions) button p{font-size:12px}
+:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stCaptionContainer"] p{font-size:11px}
+@media(min-width:1650px){:root{--leaf-sidebar-width:345px}[data-testid="stSidebar"]{width:345px!important;min-width:345px!important;max-width:345px!important}[data-testid="stMainBlockContainer"]{padding-inline:34px}:is(.st-key-workbench_actions,.st-key-setup_actions){padding-inline:34px}.source-line{font-size:14px}}
+@media(max-width:1350px){:root{--leaf-sidebar-width:295px}[data-testid="stSidebar"]{width:295px!important;min-width:295px!important;max-width:295px!important}[data-testid="stMainBlockContainer"]{padding-inline:18px}:is(.st-key-workbench_actions,.st-key-setup_actions){padding-inline:18px}.st-key-sidebar_layout [data-testid="stColumn"]:nth-child(2){padding-inline:10px}:is(.st-key-workbench_actions,.st-key-setup_actions) button p{font-size:11px}.source-paper{padding:16px 12px}.panel-heading span{display:none}}
+@media(max-width:1050px){.workbench-topbar>span:last-child{display:none}:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stHorizontalBlock"]{flex-wrap:wrap}:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stColumn"]{min-width:130px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .st-key-case_header{margin-bottom:8px}
@@ -107,8 +109,8 @@
 .st-key-undo_notice{margin:12px 0}
 .st-key-screening_defaults [data-testid="stCheckbox"] label{opacity:1}
 .st-key-screening_defaults [data-testid="stCheckbox"] label p{color:var(--leaf-ink)}
-.st-key-workbench_actions [data-testid="stCaptionContainer"] p{font-size:12px}
-.st-key-workbench_actions button p{overflow-wrap:anywhere}
+:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stCaptionContainer"] p{font-size:12px}
+:is(.st-key-workbench_actions,.st-key-setup_actions) button p{overflow-wrap:anywhere}
 .stApp [data-testid="stExpander"] summary{min-height:46px}
 @media(max-width:1350px){
  [class*="st-key-details_row_"] [data-testid="stHorizontalBlock"]:has([class*="st-key-field_"]){flex-wrap:wrap}
@@ -118,7 +120,7 @@
 @media(max-width:1050px){
  [data-testid="stSidebarHeader"]{display:flex}
  .jump-anchor,#source-documents,#referral-issues{scroll-margin-top:72px}
- .st-key-workbench_actions{left:0;width:100vw!important;padding:10px 16px}
+ :is(.st-key-workbench_actions,.st-key-setup_actions){padding:10px 16px}
  [data-testid="stMainBlockContainer"]{padding-top:72px;padding-bottom:230px}
  .st-key-case_header [data-testid="stHorizontalBlock"]:has(h1){flex-wrap:wrap}
  .st-key-case_header [data-testid="stHorizontalBlock"]:has(h1)>[data-testid="stColumn"]:first-child{min-width:100%;width:100%}
@@ -127,3 +129,68 @@
  [class*="st-key-issue_row_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]:first-child{min-width:100%;width:100%}
  [class*="st-key-issue_row_"] [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{min-width:110px}
 }
+/* Next-step summary: one verdict, what to ask the referrer for, what to settle here. */
+.st-key-next_step_card{background:#fff;border:1px solid #dce3dd;border-left:5px solid #245b45;border-radius:10px;padding:15px 17px;margin-bottom:16px;gap:8px}
+.st-key-next_step_card h2{font-size:20px;color:#22352e;margin:0 0 4px}
+.st-key-next_step_card [class*="st-key-next_ask_"],.st-key-next_step_card [class*="st-key-next_here_"]{border-top:1px solid #edf2ed;padding-top:8px;padding-bottom:4px}
+.st-key-next_step_card [data-testid="stCaptionContainer"] p{color:#596b62}
+.st-key-next_step_card button{font-size:13px;min-height:40px}
+@media (max-width:900px){.st-key-next_step_card [data-testid="stHorizontalBlock"]{flex-wrap:wrap}}
+
+/* Usability audit, 23 Nov 2026 */
+/* One typeface throughout, as the design notes specify; icons and source text keep their own. */
+.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stMarkdownContainer"] :not(code):not(pre):not([data-testid="stIconMaterial"]),.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stText"],.stApp [data-baseweb="select"],.stApp [data-baseweb="tag"],.stApp [data-testid="stFileUploader"] :not([data-testid="stIconMaterial"]),.stApp summary{font-family:"Segoe UI",Arial,sans-serif}
+/* A locked referral stops editing, not reading: values stay at full strength. */
+.stApp input:disabled,.stApp textarea:disabled{color:var(--leaf-ink)!important;-webkit-text-fill-color:var(--leaf-ink)!important;opacity:1!important}
+.stApp button:disabled,.stApp button:disabled p,.stApp button:disabled [data-testid="stIconMaterial"]{color:var(--leaf-muted)!important}
+.stApp button:disabled{background:#f1f4f1!important;border-color:var(--leaf-line)!important}
+/* The notice that explains a locked referral, with its way out beside it. */
+.st-key-update_notice{background:#eaf1fb;border:1px solid #b9cfe9;border-left:5px solid #226bc2;border-radius:10px;padding:13px 16px;margin:6px 0 14px}
+.st-key-update_notice p{font-size:14px;color:#1d3554}
+/* Queue rows: names line up on the left, rows are shorter, the time tells duplicates apart. */
+.st-key-queue_list button{min-height:58px;padding:8px 10px}
+.st-key-queue_list button>div,.st-key-queue_list button [data-testid="stMarkdownContainer"]{width:100%;display:block;text-align:left}
+.st-key-queue_list button p{line-height:1.5}
+/* Small print that people must read reaches 4.5 to 1. */
+[data-testid="stFileUploaderDropzone"] span:not([data-testid="stIconMaterial"]),[data-testid="stFileUploaderDropzone"] small{color:var(--leaf-muted)!important}
+.stApp ::placeholder{color:var(--leaf-muted)!important;opacity:1!important}
+.stApp [data-baseweb="select"] [class*="placeholder"],.stApp [data-baseweb="select"] div[aria-hidden="true"]{color:var(--leaf-muted)!important}
+/* Nothing below the 12px floor in the design notes. */
+.st-key-action_rail button p{font-size:12px}
+:is(.st-key-workbench_actions,.st-key-setup_actions) button p,:is(.st-key-workbench_actions,.st-key-setup_actions) [data-testid="stCaptionContainer"] p{font-size:12px!important}
+/* Small click targets reach 24px; the stray link icon beside headings is removed. */
+[data-testid="stHeaderActionElements"]{display:none!important}
+/* Only the small "?" help icons: a wider rule here once shrank every button that has a tooltip. */
+button[aria-label^="Help for"]{min-width:24px!important;min-height:24px}
+.stApp [data-baseweb="select"] [role="button"],.stApp [data-baseweb="tag"] [role="presentation"]{min-width:24px;min-height:24px}
+/* The folded "not found" fields read as one quiet group. */
+.st-key-details_panel [data-testid="stExpander"]{border-color:var(--leaf-line);background:#fafbfa;margin:6px 0 14px}
+.st-key-details_panel [data-testid="stExpander"] summary p{font-size:13px;color:var(--leaf-muted)}
+.st-key-update_notice button[kind="primary"] p{color:#fff!important}
+/* Placeholder text in the multi-select has no stable hook, so it is reached by structure. */
+.stApp [data-testid="stMultiSelect"] [data-baseweb="select"]>div>div:first-child div:not([data-baseweb]){color:var(--leaf-muted)!important}
+/* Explanations people must read are 13px, not caption size. */
+.st-key-next_step_card [data-testid="stCaptionContainer"] p{font-size:13px}
+[class*="st-key-field_"] label p{font-size:13px}
+
+/* Laws-of-UX pass, 23 Nov 2026 */
+/* Isolation effect: only a field that needs a look stands out; everything else is quiet. */
+.field-state{font-size:12px;line-height:1.5;margin:1px 0 4px;color:var(--leaf-muted);font-family:"Segoe UI",Arial,sans-serif}
+.field-state.state-ok{color:#2f6b4f}
+.field-state.state-check{display:inline-block;color:#6b4208;font-weight:650;background:#fff3d6;border-left:4px solid #c98a1b;border-radius:3px;padding:3px 9px}
+.field-state.state-edit{display:inline-block;color:#17457f;font-weight:650;background:#eaf1fb;border-left:4px solid #226bc2;border-radius:3px;padding:3px 9px}
+[class*="st-key-field_"]:has(.state-check) [data-testid="stTextInputRootElement"],[class*="st-key-field_"]:has(.state-check) [data-testid="stTextAreaRootElement"]{box-shadow:0 0 0 2px #e2b65a}
+/* The line the value was read from sits with the value, so checking needs no scrolling. */
+.field-source{font-size:12px;line-height:1.5;color:#44564d;background:#f4f7f4;border-radius:4px;padding:4px 8px;margin:0 0 7px;overflow-wrap:anywhere;font-family:"Segoe UI",Arial,sans-serif}
+.field-source span{color:var(--leaf-muted)}
+/* Queue as a few short lists. */
+[class*="st-key-queue_group_"]{gap:5px;border-top:1px solid #d2ddd2;padding-top:8px;margin-top:4px}
+[class*="st-key-queue_group_"]::before{font:650 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#52645b;padding:0 2px}
+.st-key-queue_group_to::before{content:"To do"}.st-key-queue_group_waiting::before{content:"Waiting on the referrer"}.st-key-queue_group_could::before{content:"Could not be read"}.st-key-queue_group_reviewed::before{content:"Reviewed"}
+/* One look for ordinary buttons, including those in the checks panel. */
+.st-key-attention button{color:var(--leaf-ink);border:1px solid var(--leaf-line);background:#fff;font-size:13px}
+.st-key-attention button:hover{background:#f1f4f1}
+.st-key-attention button[kind="primary"]{background:var(--leaf-green);color:#fff;border-color:var(--leaf-green)}
+.st-key-attention button[kind="primary"] p{color:#fff}
+.st-key-next_step_card [data-testid="stProgress"] p{font-size:12px;color:var(--leaf-muted)}
+.field-source.none{display:none}

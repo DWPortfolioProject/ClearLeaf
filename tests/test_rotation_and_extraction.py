@@ -40,13 +40,19 @@ def test_explicit_source_values_replace_wrong_model_values_before_validation():
         'requested_service':'Review the documented episodes.', 'patient_phone':'202-555-0100'}
 
 
-def test_unsupported_narrative_still_fails_and_metadata_is_not_a_clinical_value():
+def test_unsupported_narrative_is_withheld_and_metadata_is_not_a_clinical_value():
     doc = read_document('synthetic.txt', b'SYNTHETIC REFERRAL\nA narrative without explicit field labels.', 'synthetic')
     client = Ollama()
     client.complete = lambda *a: json.dumps({'document_type':'referral_request','incomplete':False,
         'candidates':[{'field':'patient_phone','value':'202-555-9999','line':2}]})
-    with pytest.raises(ValueError, match='Unsupported value'):
-        client.extract(doc)
+    extracted=client.extract(doc)
+    assert not extracted.candidates
+    assert len(extracted.rejected_candidates)==1 and extracted.rejected_candidates[0]['category']=='unsupported_model_value'
+    from referral_bot.extraction import reconcile
+    from referral_bot.rules import review
+    checked=review(reconcile({doc.document_id:extracted}),[doc])
+    assert checked.status!='ready_for_staff_review'
+    assert any(i.code=='extraction_value_review' and i.severity=='required' for i in checked.issues)
     doc = read_document('synthetic.txt', b'SYNTHETIC REFERRAL\nThe patient has a penicillin allergy.', 'synthetic')
     client.complete = lambda *a: json.dumps({'document_type':'referral_request','incomplete':False,
         'candidates':[{'field':'allergies','value':'penicillin allergy','line':2}]})
@@ -63,7 +69,8 @@ def test_wrapped_dated_entries_and_email_spacing_remain_source_backed():
     validate_evidence(result, [doc])
     values = {c.field:c.value for c in result.candidates}
     assert values['laboratory_results'] == '2026-09-02: Analyte 4.2 mmol/L; 2025-04-01: Analyte 3.8 mmol/L'
-    assert values['referrer_email'] == 'intake8@example.invalid'
+    assert 'referrer_email' not in values
+    assert any(x['key']=='referrer_email' and x['value']=='intake8@example. invalid' for x in result.document_details['facts'])
     assert normalize('referrer_email', 'intakeQ@example. invalid') == 'intakeQ@example.invalid'
 
 
@@ -83,7 +90,8 @@ def test_retry_redecodes_pages_from_an_older_ocr_version(tmp_path, monkeypatch):
     def decode(filename, data, document_id, remaining):
         seen.append(data)
         return Document(document_id=document_id, filename=filename, sha256=old.sha256,
-            pages=[Page(number=1, text='SYNTHETIC REFERRAL\nPatient name: Synthetic Example', method='ocr', ocr_version=OCR_VERSION)])
+            pages=[Page(number=1, text='SYNTHETIC REFERRAL\nPatient name: Synthetic Example', method='ocr', ocr_version=OCR_VERSION,
+                        regions=[{'line':2,'score':.99,'corroborated':True}])])
     monkeypatch.setattr(service, 'read_document', decode)
     result = service.process(store, cid, 'baseline')
     assert seen == [original] and result.facts.values['patient_name'] == 'Synthetic Example'

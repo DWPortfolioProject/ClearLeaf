@@ -1,5 +1,5 @@
 {
-  "policy_version": "pilot-admin-v2",
+  "policy_version": "pilot-admin-v3-baseline",
   "status": "Synthetic/de-identified office pilot checklist. Administrative completeness only; all cases require staff review.",
   "network": "Demo Outpatient Network (fictional)",
   "required_referral_fields": [
@@ -11,8 +11,12 @@
     "referrer_contact",
     "requested_specialty",
     "requested_service",
-    "referral_date"
+    "referral_date",
+    "medical_history",
+    "medications",
+    "allergies"
   ],
+  "baseline_note": "Baseline referral review: who the patient is, who is referring and how to reach them, where and why they are referred, and the clinical basics most often missing from referrals (relevant history, current medications, allergies). Offices may remove the clinical basics in Setup; identity, referrer, destination and reason cannot be removed.",
   "required_attachment": "Patient-matched supporting clinic note is recommended; required only when require_matching_note is enabled.",
   "optional_fields": [
     "patient_address",

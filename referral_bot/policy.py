@@ -16,12 +16,14 @@ BASE_REQUIRED_FIELDS = ('patient_name','patient_dob','patient_phone','referring_
 FRESHNESS_FIELDS = ('medications','allergies','active_problems')
 SCREENING_PRESET = 'standard-outpatient-v1'
 AUTOMATIC_SCREENING = (
-    'Patient identity, address and contact information — missing values, formats and conflicts',
-    'Referring provider and contact route — including NPI presence and format',
-    'Destination, referral date and specific consultation question',
-    'Relevant history, active problems, medications and allergy information',
+    'Patient identity and contact — name, date of birth and phone, with format and conflict checks',
+    'Referring clinician, practice and a usable contact route (phone, fax or email)',
+    'Destination specialty, reason for referral and referral date; a too-general request is flagged',
+    'Clinical basics most often missing: relevant history, current medications and allergies ("nil" or "no known allergies" counts as stated)',
+    'Notes, not requirements: urgency not stated, patient address, interpreter need, no investigations included',
 )
 CONDITIONAL_SCREENING = (
+    'Referring provider NPI format when supplied; add it to required fields if your payers need it',
     'Insurer and member details when insured; documented self-pay/uninsured is respected',
     'Secondary member details when secondary coverage is documented',
     'Approval evidence when authorization is required; check documented codes, visits and dates',
@@ -34,6 +36,7 @@ class ReportRequirement(StrictModel):
     kind: Literal['laboratory_results', 'imaging_results', 'diagnostic_results', 'pathology_results', 'procedure_notes', 'clinic_note']
     aliases: list[str] = Field(default_factory=list)
     max_age_days: int | None = Field(default=None, ge=1, le=36500, strict=True)
+    require_final: bool = False
 
 
 class CompletenessPolicy(StrictModel):
@@ -56,6 +59,9 @@ def policy_digest(policy):
 
 def validate_policy(policy):
     policy = copy.deepcopy(policy)
+    policy.setdefault('date_order', 'auto')
+    if policy['date_order'] not in ('auto', 'DMY', 'MDY'):
+        raise ValueError('Date order must be auto, DMY or MDY.')
     required = policy.get('required_referral_fields')
     if not isinstance(required, list) or any(f not in FIELDS for f in required):
         raise ValueError('Required fields must use known extraction fields.')

@@ -18,6 +18,9 @@
 - **16 GB RAM is a planning estimate; this amount has not been validated.** A GPU
   is optional; recorded GPU experiments used an RTX 4070 Laptop GPU with 8 GB VRAM.
   CPU-only processing speed and minimum CPU requirements have not been measured.
+  The app reads with written rules first, which need no GPU; "Rules only, no AI"
+  (Local setup and diagnostics) processes referrals without the model. See
+  [rules first, AI second](docs/RULES_FIRST_20261202.md).
 - Internet for package installation and the finished-model download. There is no
   paid model API or training requirement.
 
@@ -36,7 +39,8 @@
    keep English (`eng`) data selected; orientation (`osd`) data is recommended.
    Existing working tools are reused. No generic Qwen model is pulled.
    Setup then verifies the source files, creates `.venv`, installs pinned app dependencies from PyPI,
-   and checks imports, OCR loading and a fictional baseline example.
+   installs the checksum-pinned OCR assets, and checks imports, OCR loading,
+   intake guidance and a fictional baseline example.
 3. Setup downloads the finished model from
    [TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4),
    file `ClearLeaf-Qwen3-8B-Q4_K_M.gguf` at the verified repository revision
@@ -79,12 +83,19 @@ service on 11435 can be reused only if its model digest matches exactly.
 Upload `examples/quickstart/referral.txt`. It intentionally lacks most details, so
 missing-information checks are expected. The model should be **Revised QLoRA Qwen3
 8B**, with thinking off. Verify all results against the displayed source evidence.
-Larger inputs may still fail validation or output limits. Use fictional documents.
+The app uses a 4,096-token output allowance, smaller source sections and bounded
+automatic splitting. Exhausted recovery or incomplete coverage still fails
+explicitly. Use fictional documents.
 
-Scanned PDFs/images require Tesseract. The launcher selects that engine; optional
-RapidOCR model files are not bundled in this source distribution. Printed English
+Scanned PDFs/images use the included, checksum-pinned RapidOCR assets with
+independent Tesseract checks. Setup copies these assets into `vendor/rapidocr`;
+the launcher selects automatic OCR and enables intake-v2 guidance. Printed English
 is the documented input scope. Keep the launch terminal open. Press Ctrl+C to stop
 it; the launcher stops only the model service it started.
+
+Existing saved reviews stay readable. Explicitly reprocess their originals before
+saving a current assessment; changing date order cannot refresh old extraction.
+Back up existing `data` and office policy before replacing an installed version.
 
 ## Retry and recovery
 
@@ -96,6 +107,8 @@ it; the launcher stops only the model service it started.
 - **Checksum mismatch:** setup stops. Move the named partial file aside and retry
   from the published source. Do not bypass the check.
 - **OCR missing:** install Tesseract and its English data, or set `TESSERACT_CMD`.
+- **OCR assets missing or damaged:** rerun setup, or run
+  `.venv\Scripts\python.exe -B scripts/install_ocr.py` from an intact source copy.
 - **Port occupied:** close the other app on 8501. A different model on 11435 must
   be stopped before launching; no existing service is forcibly replaced.
 - **Repair download only:** after app installation, run

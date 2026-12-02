@@ -7,7 +7,35 @@ referral documents containing fictional patient information. The reported scores
 are measured results from processing those documents. This statement does not
 describe Qwen3's original pretraining data.
 
-## Latest app results — November 11, 2026
+## Latest pipeline audit — November 20, 2026
+
+The installed reference and first audit candidate each recovered 842 correct facts,
+accepted no incorrect scored facts, and missed 29 reference facts across the
+remaining 25 previously uninspected synthetic test packets (seven scan variants).
+That is **100% precision and 96.7% recall on the original 40 scored fields**. Neither
+condition had processing failures, false-ready packets or missed designated
+required issues. Related document templates were previously used. This is not
+independent clinical validation and does not evaluate all 70 runtime fields.
+
+These builds had equal shared-field accuracy on that sample. The final parser
+then narrowed an interpreter-subject rule found by a separate context check;
+its replay retained the same scores and is labelled regression, not unseen
+validation. Two existing fixtures covering the other 30 fields recovered 60/60
+populated values; this is limited regression evidence. Most labelled packets
+avoid model calls, so their roughly 0.16-second median runtime does not establish
+narrative-model performance or reviewer time savings.
+
+Of the 29 misses, 26 are withheld clinical facts in two DOB-conflict packets,
+two are uncertain scanned passages and one is a phone absent from cropped image
+evidence. Earlier scores below used different packets and must not be presented
+as a direct improvement to 96.7% recall.
+
+Sources: [paired scored records](research/scope-audit-20261120.json),
+[final known-packet regression](research/scope-audit-final-regression.json),
+and [scope audit](docs/SCOPE_AUDIT_20261120.md). Full raw replies, originals and
+rollout backups remain development artifacts rather than source-package contents.
+
+## Historical app results — November 11, 2026
 
 The same 25 synthetic referral PDFs, containing 876 reference facts, were processed
 before and after OCR and extraction fixes. Both runs used the same tuned Q4 model,
@@ -47,8 +75,8 @@ occurred in the six scans. Their results still require source review.
 These PDFs were reused to diagnose and check the fixes. This is a development
 regression comparison of the full app pipeline. It does not measure a new
 fine-tuning improvement or performance on an independent test set. Scoring covers
-the original 40 reference-backed fields; the current app supports 66 fields, and
-these results do not evaluate all 66.
+the original 40 reference-backed fields; the app then supported 66 fields, and
+these results did not evaluate all 66. The current version supports 70 fields.
 
 Processing times include PDF decoding, OCR where needed, extraction, validation
 and failed attempts. They exclude staff review. The existing model service was
@@ -69,7 +97,7 @@ and configures it automatically. Follow [INSTALL.md](INSTALL.md).
 - File: `ClearLeaf-Qwen3-8B-Q4_K_M.gguf`, 5,027,783,680 bytes (5.03 GB).
 - SHA-256: `8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde`.
 - Runtime model tag: `referral-refinement-v2:q4`.
-- Thinking off; temperature 0; seed 20261110; context 8192 tokens; output cap 2048 tokens per request.
+- Thinking off; temperature 0; seed 20261110; context 8192 tokens; output cap 4096 tokens per request.
 - Base: Qwen/Qwen3-8B revision `b968826d9c46dd6066d109eabc6255188de91218`.
 - Adapted on synthetic referral documents, then merged and exported as Q4_K_M.
 

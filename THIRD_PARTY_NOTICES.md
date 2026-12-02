@@ -14,6 +14,14 @@ owns applicable rights; see MODEL_TERMS.md and MODEL_NONCOMMERCIAL_LICENSE.txt.
   are preserved under dependency-notices; installed distributions include metadata.
 - Tesseract is installed separately; its engine and English/orientation data retain
   their upstream Apache-2.0 terms and installation notices.
+- The OCR assets under `model/ocr` retain their RapidOCR/PaddleOCR attribution
+  and Apache-2.0 terms. Exact asset checksums are in `model/ocr/models.json`;
+  package license and model notices remain in `dependency-notices`. Setup copies
+  only these verified local assets into the ignored `vendor/rapidocr` directory.
+- The three checksum-pinned OCR models under `model/ocr` retain their upstream
+  PaddleOCR/RapidOCR terms. See `model/ocr/NOTICE.txt` and the RapidOCR model
+  attribution/license notice under `dependency-notices`. Setup copies these files
+  locally; the app does not download OCR models while reviewing documents.
 
 The application code and model-specific terms do not replace the licenses on
 independently licensed upstream material. Preserve applicable notices when sharing.

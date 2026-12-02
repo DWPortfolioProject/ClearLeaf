@@ -20,10 +20,16 @@ from referral_bot.documents import tesseract_path
 from referral_bot.extraction import Ollama, REFINED_MODEL
 from referral_bot.service import add_upload, process
 from referral_bot.storage import Store
+from referral_bot.ocr import rapid_engine
+from referral_bot.intake_bundle.scripts.validate_bundle import validate
+from referral_bot.intake_bundle.instructions import guidance_enabled
 
 client = Ollama(REFINED_MODEL)
-assert client.thinking is False and client.num_predict == 2048
+assert client.thinking is False and client.num_predict == 4096 and client.chunk_chars == 2000
 client.session.close()
+bundle=validate()
+assert guidance_enabled(), 'Set REFERRAL_INTAKE_GUIDANCE=intake-v2 for the supported default.'
+rapid_engine()  # Load only explicit local paths after checksum verification.
 ocr = tesseract_path()
 if not ocr:
     raise SystemExit('Tesseract is missing. Install English data, or set TESSERACT_CMD. See INSTALL.md.')
@@ -43,4 +49,6 @@ with tempfile.TemporaryDirectory(prefix='clearleaf-install-') as folder:
     assert result.facts.values.get('patient_name'), 'Synthetic extraction failed'
     store.save_draft(cid, result, {}, {}, 'Installation check', expected_revision=store.get(cid)['revision'])
 print(json.dumps({'installation': 'PASS', 'model_tag': REFINED_MODEL, 'thinking': False,
-                  'baseline': 'PASS', 'ocr_binary': 'PASS', 'model_inference': 'not run; launch the app to test'}))
+                  'baseline': 'PASS', 'ocr_binary': 'PASS', 'rapidocr_models': 'PASS',
+                  'bundle':bundle,'output_tokens':4096,'source_units':2000,
+                  'model_inference': 'not run; launch the app to test'}))

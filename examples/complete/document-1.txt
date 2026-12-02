@@ -15,6 +15,10 @@ Attachment checklist: recent clinic note
 
 Clinical context supplied by sender: a prior musculoskeletal injury.
 Reported duration: approximately two months.
+Medical history: prior musculoskeletal injury; no other documented conditions.
+Current medications: nil regular medications.
+Allergies: no known drug allergies.
+
 The referring practice would appreciate confirmation of receipt.
 
 Referring clinician: Dr. Sana Brooks
