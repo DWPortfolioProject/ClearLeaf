@@ -10,7 +10,7 @@ from referral_bot.storage import Store
 from tests.test_workflow import docs,calculate
 
 
-def test_qwen_thinking_and_final_answer_only(monkeypatch):
+def test_default_model_request_and_final_answer_only(monkeypatch):
     client=Ollama();captured=[]
     class Response:
         def raise_for_status(self):pass
@@ -19,7 +19,7 @@ def test_qwen_thinking_and_final_answer_only(monkeypatch):
     monkeypatch.setattr(client.session,'post',post)
     assert client.complete('system','source',{})=='{}'
     payload=captured[0][1]['json']
-    assert payload['model']=='qwen3:8b' and payload['think'] is True
+    assert payload['model']=='clearleaf-qwen3-1.7b:q8' and payload['think'] is False
     assert payload['options']=={'temperature':0,'num_ctx':8192,'num_predict':4096}
     assert captured[0][1]['timeout']==(5,300)
     assert 'PRIVATE' not in json.dumps(client.calls)

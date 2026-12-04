@@ -146,6 +146,26 @@ class Store:
             db.execute('UPDATE cases SET deleted_at=?,updated=? WHERE id=?', (stamp, stamp, case_id))
             db.execute('INSERT INTO events(case_id,at,kind,payload) VALUES(?,?,?,?)', (case_id, stamp, 'referral_trashed', '{}'))
 
+    def purge_case(self, case_id):
+        """Erase a referral that is already in Trash, with its documents and history. Cannot be undone."""
+        with self.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            row = db.execute('SELECT deleted_at FROM cases WHERE id=?', (case_id,)).fetchone()
+            if row is None:
+                return
+            if row['deleted_at'] is None:
+                raise ValueError('Move the referral to Trash before deleting it for good.')
+            if db.execute("SELECT 1 FROM jobs WHERE case_id=? AND status='running'", (case_id,)).fetchone():
+                raise ValueError('This referral is being read. Wait for it to finish before deleting.')
+            files = [self.root / 'documents' / (r['id'] + '.bin') for r in db.execute('SELECT id FROM documents WHERE case_id=?', (case_id,))]
+            for table in ('working_drafts', 'messages', 'events', 'jobs', 'documents'):
+                db.execute(f'DELETE FROM {table} WHERE case_id=?', (case_id,))
+            db.execute('DELETE FROM cases WHERE id=?', (case_id,))
+            # Saved readings are only a speed-up and hold what the documents said, so they go too.
+            db.execute('DELETE FROM extraction_cache')
+        for path in files:
+            path.unlink(missing_ok=True)
+
     def restore_case(self, case_id):
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')

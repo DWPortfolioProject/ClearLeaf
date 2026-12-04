@@ -2,7 +2,7 @@
 All people and organisations are fictional."""
 import json
 import pytest
-from referral_bot.extraction import Ollama, REFINED_MODEL
+from referral_bot.extraction import Ollama, MODEL
 from referral_bot.models import Document, Page
 from referral_bot.service import validate_coverage
 
@@ -24,7 +24,7 @@ def document(text=TEXT, **page):
 
 
 def client_returning(candidates, calls):
-    client = Ollama(REFINED_MODEL)
+    client = Ollama(MODEL)
     def complete(system, content, schema):
         calls.append(json.loads(content.split('\nPrevious response')[0]))
         return json.dumps({'document_type': 'referral_request', 'incomplete': False, 'candidates': candidates})
@@ -75,9 +75,9 @@ def test_fully_labelled_document_still_needs_no_model():
 
 def test_thinking_is_off_for_the_fine_tuned_model_and_can_be_turned_on(monkeypatch):
     monkeypatch.delenv('REFERRAL_THINKING', raising=False)
-    assert Ollama(REFINED_MODEL).thinking is False
+    assert Ollama(MODEL).thinking is False
     monkeypatch.setenv('REFERRAL_THINKING', '1')
-    assert Ollama(REFINED_MODEL).thinking is True
+    assert Ollama(MODEL).thinking is True
 
 
 def test_small_sections_are_the_default(monkeypatch):

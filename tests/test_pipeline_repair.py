@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from referral_bot.documents import read_document
 from referral_bot.dates import assess_date
-from referral_bot.extraction import baseline, reconcile, Ollama, REFINED_MODEL, validate_evidence
+from referral_bot.extraction import baseline, reconcile, Ollama, MODEL, validate_evidence
 from referral_bot.rules import review, intake_summary
 from referral_bot.policy import load_policy
 from referral_bot.storage import Store
@@ -15,7 +15,7 @@ def test_compact_model_input_preserves_source_spaces_unicode_and_line_numbers(mo
     monkeypatch.setenv('REFERRAL_WHOLE_PAGE','0')  # this test covers the leftover-lines mode
     text='CLINIC NOTE\nThe patient describes a fictional symptom.\nPatient name: Fictional Compact\nMedications: Fictional agent 0.05 µg — stopped'
     doc=read_document('compact.txt',text.encode(),'compact')
-    client=Ollama(REFINED_MODEL);captured=[]
+    client=Ollama(MODEL);captured=[]
     def complete(system,content,schema):
         captured.append(content)
         return json.dumps({'document_type':'clinic_note','incomplete':False,'candidates':[]})
@@ -69,7 +69,7 @@ def test_known_ecg_development_fixture():
 def test_wrong_role_model_output_cannot_override_labelled_report_blocks():
     doc=read_document('fake-diagnosis-URGENT.txt',b'ECG REPORT\nPatient name: Fictional Noor\nDate of birth: 22/12/1944\nAddress\n12 Test Road\nExample NSW 2000\nREPORTED BY\nDr Fictional Author\nProvider No.: TEST-9988\nExamination date: 29/04/2026\nFINDINGS\nNo acute changes','d')
     doc.pages[0].text=doc.pages[0].text.replace('ECG REPORT\n','ECG REPORT\nAn unlabelled narrative passage.\n')
-    client=Ollama(REFINED_MODEL)
+    client=Ollama(MODEL)
     client.complete=lambda *a: json.dumps({'document_type':'referral_request','incomplete':False,'candidates':[
         {'field':'referrer_phone','value':'TEST-9988','line':10},
         {'field':'referring_clinician','value':'Dr Fictional Author','line':9},
@@ -90,7 +90,7 @@ def test_wrong_role_model_output_cannot_override_labelled_report_blocks():
 
 def test_fully_labelled_sources_do_not_call_the_model_and_preserve_coverage():
     doc=read_document('fast.txt',b'REFERRAL REQUEST\nPatient name: Fictional Fast\nMedications: Fictional agent 0.05 mg, stopped\nClinical question: Is assessment needed?','fast')
-    client=Ollama(REFINED_MODEL)
+    client=Ollama(MODEL)
     def unexpected(*args):raise AssertionError('Redundant model call')
     client.complete=unexpected
     result=client.extract(doc)
@@ -103,7 +103,7 @@ def test_fully_labelled_sources_do_not_call_the_model_and_preserve_coverage():
 
 def test_unclassified_narrative_still_uses_model_even_after_labelled_fields():
     doc=read_document('narrative.txt',b'REFERRAL REQUEST\nThis referral concerns Fictional Narrative.\nDate of birth: 1980-01-01','narrative')
-    client=Ollama(REFINED_MODEL);calls=[]
+    client=Ollama(MODEL);calls=[]
     def complete(*args):
         calls.append(args)
         return json.dumps({'document_type':'referral_request','incomplete':False,'candidates':[{'field':'patient_name','value':'Fictional Narrative','line':2}]})
@@ -142,7 +142,7 @@ def test_report_mentions_are_not_document_headings(sentence):
 
 def test_clinic_identity_sentence_is_sent_to_model_and_can_establish_report_identity():
     doc=read_document('narrative.txt',b'CLINIC NOTE\nThis clinic note concerns Fictional Named Person.\nDate of birth: 1980-01-01\nPatient local ID: NARRATIVE\nFamily history: Mother has asthma','narrative')
-    client=Ollama(REFINED_MODEL);calls=[]
+    client=Ollama(MODEL);calls=[]
     def complete(*args):
         calls.append(args)
         return json.dumps({'document_type':'clinic_note','incomplete':False,'candidates':[{'field':'patient_name','value':'Fictional Named Person','line':2}]})
@@ -158,7 +158,7 @@ def test_clinic_identity_sentence_is_sent_to_model_and_can_establish_report_iden
 
 def test_clinic_identity_sentence_reaches_model_and_keeps_correct_source_line():
     doc=read_document('note.txt',b'CLINIC NOTE\nThis clinic note concerns Fictional Beatrice Rowan.\nDate of birth: 1988-03-21\nPatient local ID: DM403\nFamily history: Father had dermatitis','note')
-    client=Ollama(REFINED_MODEL);calls=[]
+    client=Ollama(MODEL);calls=[]
     def complete(system,content,schema):
         calls.append(json.loads(content))
         return json.dumps({'document_type':'clinic_note','incomplete':False,'candidates':[{'field':'patient_name','value':'Fictional Beatrice Rowan','line':2}]})
@@ -267,6 +267,6 @@ def test_table_headers_cannot_become_patient_values():
     doc,result=evaluate('REFERRAL REQUEST\nPatient name | Date of birth\nFictional Table Review | 1944-12-22 | extra column')
     assert result.facts.values['patient_name'] is None
     assert any(i.code=='source_review' for i in result.issues)
-    client=Ollama(REFINED_MODEL)
+    client=Ollama(MODEL)
     client.complete=lambda *args:json.dumps({'document_type':'referral_request','incomplete':False,'candidates':[{'field':'patient_name','value':'Date of birth','line':2}]})
     assert not client.extract(doc).candidates

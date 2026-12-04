@@ -11,8 +11,8 @@ from pydantic import Field
 from .intake_bundle.instructions import load_guidance, guidance_enabled, bundle_digest, VERSION as BUNDLE_VERSION
 
 PROMPT_VERSION = 'extract-v5-clinical-thinking-grounded-repair'
-MODEL = 'qwen3:8b'
-REFINED_MODEL = 'referral-refinement-v2:q4'
+# The fine-tuned Qwen3 1.7B. It was trained and scored with the short prompt and thinking off.
+MODEL = 'clearleaf-qwen3-1.7b:q8'
 MODEL_LOCK = threading.Lock()
 
 
@@ -175,25 +175,22 @@ class OutputLimitError(ValueError):
 class Ollama:
     def __init__(self, model=None, thinking=None, cpu=False):
         self.model = model or os.environ.get('REFERRAL_MODEL', MODEL)
-        refined = self.model == REFINED_MODEL
-        # Thinking is off for the fine-tuned model and on for the base model. REFERRAL_THINKING=1 or 0
-        # overrides either (on was tried for the fine-tuned model on 23 Nov 2026 and was too slow).
+        # Thinking is off: the fine-tuned model was trained to answer directly. REFERRAL_THINKING=1 turns it on.
         override = os.environ.get('REFERRAL_THINKING')
-        self.thinking = (override == '1' if override in ('0', '1') else not refined) if thinking is None else thinking
-        self.prompt_version = 'extract-refinement-v2-grounded-repair-v5' if refined else PROMPT_VERSION
+        self.thinking = (override == '1') if thinking is None else thinking
+        self.prompt_version = PROMPT_VERSION
         self.num_predict = 4096
-        self.seed = 20261110 if refined else None
-        self.chunk_chars = 2000 if refined else 2400
+        self.seed = None
+        self.chunk_chars = 2400
         self.max_lines = 24
         # Small sections (default): the model reads the lines the rules could not, 24 at a time.
         # Whole-page reading (REFERRAL_WHOLE_PAGE=1) sends every line of a page in one request with
-        # the rule-read lines as context. It is off by default: in live runs on 23 Nov 2026 the
-        # fine-tuned model, trained on small sections, gave runaway answers on whole pages.
+        # the rule-read lines as context. It is off by default: in live runs on 23 Nov 2026 a
+        # model trained on small sections gave runaway answers on whole pages.
         self.whole_page = os.environ.get('REFERRAL_WHOLE_PAGE', '0') == '1'
         if self.whole_page:
             self.chunk_chars, self.max_lines = 7000, 140
-        self.system = (Path(__file__).with_name('refined_prompt.txt').read_text(encoding='utf-8').rstrip()
-                       if refined else SYSTEM + '\nOutput shape: {"document_type":"referral_request","candidates":[{"field":"patient_name","value":"copied name","line":1}],"incomplete":false}. The candidates array must contain ALL present facts; do not omit it.')
+        self.system = (SYSTEM + '\nOutput shape: {"document_type":"referral_request","candidates":[{"field":"patient_name","value":"copied name","line":1}],"incomplete":false}. The candidates array must contain ALL present facts; do not omit it.')
         self.system += '\n' + Path(__file__).with_name('completeness_prompt.txt').read_text(encoding='utf-8').strip()
         guidance = load_guidance()
         self.bundle_digest = bundle_digest()
@@ -201,9 +198,9 @@ class Ollama:
         if self.guidance_mode != 'current':
             self.system += '\n\n' + guidance
             self.prompt_version += '-'+BUNDLE_VERSION
-        # A single short set of instructions in place of the three stacked layers (REFERRAL_PROMPT=short).
-        # Off by default: the fine-tuned model was trained with the long wording.
-        if os.environ.get('REFERRAL_PROMPT') == 'short':
+        # A single short set of instructions is the default: the fine-tuned model was trained with it.
+        # REFERRAL_PROMPT=long uses the three stacked layers built above instead.
+        if os.environ.get('REFERRAL_PROMPT', 'short') != 'long':
             text = Path(__file__).with_name('short_prompt.txt').read_text(encoding='utf-8').strip()
             self.system = text.replace('{OTHER_FIELDS}', ', '.join(f for f in FIELDS if not re.search(r'\b' + f + r'\b', text)))
             self.prompt_version += '-short-v1'

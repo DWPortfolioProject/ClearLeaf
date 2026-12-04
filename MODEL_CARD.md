@@ -1,128 +1,112 @@
-# Clear Leaf Qwen3 8B Q4_K_M
+# Clear Leaf Qwen3 1.7B Q8_0
 
-Clear Leaf uses a fine-tuned Qwen3 8B model to extract referral information locally.
-The application combines the model with OCR, source-label extraction and validation.
-ClearLeaf's task-specific fine-tuning and reported evaluations used synthetic
-referral documents containing fictional patient information. The reported scores
-are measured results from processing those documents. This statement does not
+Clear Leaf uses a fine-tuned Qwen3 1.7B model for one narrow job: copying details
+out of the few lines of a referral that the app's written rules could not read.
+It is not a general assistant and not a medical model.
+
+Clear Leaf's fine-tuning and the reported evaluations used synthetic referral
+documents containing fictional patient information. The reported scores are
+measured results from processing those documents. This statement does not
 describe Qwen3's original pretraining data.
 
-## Latest pipeline audit — November 20, 2026
+This model replaced a fine-tuned Qwen3 8B (5.03 GB) on 3 December 2026. **The 8B
+was never scored on the test below, so there is no measured accuracy comparison
+between the two.** The results show that the 1.7B is good on this test, not that
+it equals the 8B.
 
-The installed reference and first audit candidate each recovered 842 correct facts,
-accepted no incorrect scored facts, and missed 29 reference facts across the
-remaining 25 previously uninspected synthetic test packets (seven scan variants).
-That is **100% precision and 96.7% recall on the original 40 scored fields**. Neither
-condition had processing failures, false-ready packets or missed designated
-required issues. Related document templates were previously used. This is not
-independent clinical validation and does not evaluate all 70 runtime fields.
+## How the app uses it
 
-These builds had equal shared-field accuracy on that sample. The final parser
-then narrowed an interpreter-subject rule found by a separate context check;
-its replay retained the same scores and is labelled regression, not unseen
-validation. Two existing fixtures covering the other 30 fields recovered 60/60
-populated values; this is limited regression evidence. Most labelled packets
-avoid model calls, so their roughly 0.16-second median runtime does not establish
-narrative-model performance or reviewer time savings.
+1. Rules read labelled lines, letter headers, sign-offs and packed fax lines.
+2. The model is shown only the lines the rules could not read, at most 24 at a time.
+3. The model may only fill blanks. It cannot overwrite a value the rules found.
+4. Every value the model returns must appear word for word on the line it cites,
+   or it is dropped.
 
-Of the 29 misses, 26 are withheld clinical facts in two DOB-conflict packets,
-two are uncertain scanned passages and one is a phone absent from cropped image
-evidence. Earlier scores below used different packets and must not be presented
-as a direct improvement to 96.7% recall.
+## Results — 3 December 2026
 
-Sources: [paired scored records](research/scope-audit-20261120.json),
-[final known-packet regression](research/scope-audit-final-regression.json),
-and [scope audit](docs/SCOPE_AUDIT_20261120.md). Full raw replies, originals and
-rollout backups remain development artifacts rather than source-package contents.
+One test: 25 fictional text referrals, 242 details (10 per referral where
+present), run through the app's own pipeline. Ranges are 95% Wilson intervals.
 
-## Historical app results — November 11, 2026
+| Run | Right | Wrong | Blank | Accuracy |
+|---|---:|---:|---:|---|
+| Rules only, no model | 204 | 0 | 38 | 84.3% (79.2 to 88.3) |
+| Rules + tuned model (the app's default) | 221 | 0 | 21 | 91.3% (87.1 to 94.3) |
 
-The same 25 synthetic referral PDFs, containing 876 reference facts, were processed
-before and after OCR and extraction fixes. Both runs used the same tuned Q4 model,
-model digest, prompts and decoding settings. The PDF bytes, case order, reference
-answers, office checklist and three-minute cutoff were also unchanged.
+Accuracy is right of all 242. A blank is a detail the app left empty for staff
+to fill. Still blank in the default run: referral date 8, date of birth 6,
+requested specialty 6, patient name 1. All 25 referrals were processed in about
+26 seconds in total on an RTX 4070 Laptop (8 GB), with the model fully on the card.
 
-| Metric | Before fixes | After fixes |
-|---|---:|---:|
-| Correct reference facts recovered | 713/876 | 839/876 |
-| Fact precision | 97.0% (713/735) | 98.9% (839/848) |
-| Fact recall, including failed attempts | 81.4% (713/876) | 95.8% (839/876) |
-| Extra or incorrect field values | 22 | 9 |
-| Missed reference facts | 163 | 37 |
-| Documents completing processing | 23/25 | 25/25 |
-| Median processing attempt | 27.24 seconds | 28.17 seconds |
+### Tuned against untuned
 
-The updated app recovered 126 additional facts. Precision is the number of correct
-scored field/value entries divided by all scored returned entries, including extra
-or incorrect values. Recall is the number of correct reference facts recovered divided by all
-876 reference facts. Correctly empty fields do not increase either score. A wrong
-value can count as both an incorrect returned value and a missed reference fact.
-Completing processing means the run returned a result without a processing error;
-it does not mean every extracted value was correct or the referral was complete.
+Measured before one later rule (the patient's address under a letter's "RE:"
+line) was added, on the same short prompt:
 
-### Searchable PDFs and scans
+| Run | Right | Wrong | Blank |
+|---|---:|---:|---:|
+| Rules + untuned Qwen3 1.7B | 206 | 2 | 34 |
+| Rules + tuned model | 215 | 0 | 27 |
 
-| Input group | Facts recovered before → after | Precision before → after | Recall before → after | Completed before → after |
-|---|---:|---:|---:|---:|
-| 19 searchable PDFs | 628/675 → 675/675 | 98.0% → 100.0% | 93.0% → 100.0% | 18/19 → 19/19 |
-| 6 scanned PDFs | 85/201 → 164/201 | 90.4% → 94.8% | 42.3% → 81.6% | 5/6 → 6/6 |
+Tuning gained 10 details and lost 1 (exact McNemar test, p = 0.012). Wrong values
+went from 2 to 0. Details the rules had right that the model run spoiled went
+from 4 to 0. Requested priority went from 15 to 20 of 20. There was no gain on
+date of birth, referral date or requested specialty.
 
-All nine extra or incorrect values and all 37 missed facts in the updated run
-occurred in the six scans. Their results still require source review.
+Sources: [rules only](research/rules-only.json),
+[rules and tuned model](research/rules-and-tuned-model.json),
+[rules and untuned model](research/rules-and-untuned-model.json),
+[tuned model before the address rule](research/rules-and-tuned-model-before-address-rule.json)
+and [the test record](research/qwen3-1.7b-test-record.txt).
 
-### What was measured
+### What was measured, and what was not
 
-These PDFs were reused to diagnose and check the fixes. This is a development
-regression comparison of the full app pipeline. It does not measure a new
-fine-tuning improvement or performance on an independent test set. Scoring covers
-the original 40 reference-backed fields; the app then supported 66 fields, and
-these results did not evaluate all 66. The current version supports 70 fields.
-
-Processing times include PDF decoding, OCR where needed, extraction, validation
-and failed attempts. They exclude staff review. The existing model service was
-reused and other computer activity was not controlled. These timings do not
-establish CPU-only performance or staff-time savings.
-
-Sources: [paired results](research/desktop-25-comparison.json),
-[before summary](research/desktop-25-before-summary.json),
-[after summary](research/desktop-25-after-summary.json) and
-[recorded comparison](research/desktop-25-comparison.txt).
+- All documents are synthetic. Nothing here shows accuracy on real referrals.
+- These are text files. Scanned PDFs, images and handwriting were not part of
+  this test, so OCR quality is not measured here.
+- 242 details is a small test. The ranges for the model runs overlap; differences
+  of a few details are noise.
+- The rules, including the address rule, were written while looking at these 25
+  referrals, so the rules' share of every score is optimistic. The 25 referrals
+  were not used to train the model or to choose the checkpoint.
+- The test scores 10 details per referral. The app supports 70 fields; the other
+  fields are not evaluated here.
+- The scores are for the whole pipeline (rules, model, checks), not for the model
+  on its own.
 
 ## Model file and runtime
 
 Setup downloads the tuned model from
-[TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4)
+[TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF](https://huggingface.co/TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF)
 and configures it automatically. Follow [INSTALL.md](INSTALL.md).
 
-- File: `ClearLeaf-Qwen3-8B-Q4_K_M.gguf`, 5,027,783,680 bytes (5.03 GB).
-- SHA-256: `8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde`.
-- Runtime model tag: `referral-refinement-v2:q4`.
-- Thinking off; temperature 0; seed 20261110; context 8192 tokens; output cap 4096 tokens per request.
-- Base: Qwen/Qwen3-8B revision `b968826d9c46dd6066d109eabc6255188de91218`.
-- Adapted on synthetic referral documents, then merged and exported as Q4_K_M.
+- File: `clearleaf-1.7b-Q8_0.gguf`, 1,834,426,208 bytes (1.83 GB).
+- SHA-256: `fae5c9860d7e20c2493b8647e978c46b84f6640e2c0e10a08a553572c2aac0bf`.
+- Runtime model tag: `clearleaf-qwen3-1.7b:q8`.
+- Thinking off; one short prompt; temperature 0; no fixed seed; context 8192
+  tokens; output cap 4096 tokens per request; at most 2,400 characters and 24
+  lines of source text per request.
+- Base: Qwen/Qwen3-1.7B revision `70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`.
 
-Running the GGUF in a chat interface does not reproduce the app's OCR, prompts,
-source-label extraction or validation, so the app scores do not describe that use.
+## How it was tuned
 
-## Remaining failures and evaluation limits
+- Qwen/Qwen3-1.7B at 16-bit, no quantisation. Plain LoRA, rank 16, all linear layers.
+- 2,482 training and 241 validation requests, captured from the app's own request
+  code on 2,000 generated fictional referrals. No real patient data. No teacher model.
+- 2 passes, 137 minutes on an RTX 4070 Laptop (8 GB).
+- The adapter was merged into the base, converted to GGUF with llama.cpp and
+  quantised to 8-bit (Q8_0).
 
-The app processes short source chunks and rejects output that fails source or
-format validation. Earlier tests of larger examples encountered repeated output,
-output-limit failures and an unsupported date of birth. The 25-PDF rerun does not
-establish reliable processing of every multi-document packet. Staff must check
-extracted values against the cited source lines and original document images.
+Running the GGUF in a chat interface does not reproduce the app's rules, prompt
+or checks, so the app scores do not describe that use. Without the app's checks
+nothing stops the model returning a wrong value.
 
-The older model-only study used 30 synthetic short-text documents and the earlier
-40-field contract. The tuned model produced entirely exact scored values on 4/30
-documents; 13/30 responses violated the sparse-output contract. Export-stage checks
-also failed to preserve the saved adapter's extraction quality. Those results remain
-in [the historical model study](research/final-summary.json) and
-[the export comparison](research/stage-comparison-extended.json). They measure a
-different workflow from the latest app results above.
+## Limits
 
 No real-patient or clinical validation, frontier-model comparison, minimum-spec
-hardware test or staff-time study has been performed. The app does not send
-referrals, diagnose, assign clinical urgency or verify payer information.
+hardware test or staff-time study has been performed. Staff must check extracted
+values against the cited source lines and original document images. The app does
+not send referrals, diagnose, assign clinical urgency or verify payer information.
+English only; the test referrals use Australian-style layouts, addresses and dates.
 
 ## Licenses
 

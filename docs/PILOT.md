@@ -1,10 +1,10 @@
 # Offline referral pilot — implementation and verification
 
-The local launcher uses the revised QLoRA Qwen3 8B Q4_K_M candidate (`referral-refinement-v2:q4`) with thinking off for user-requested synthetic testing. It uses the revised extraction prompt, 8,192-token context, 2,048-token output cap, temperature zero and seed 20261110. The [revised experiment](REFINEMENT_V2.md) records its remaining limitations. Set `REFERRAL_MODEL=qwen3:8b` before launching to select original Qwen with thinking enabled. No model is silently substituted.
+The local launcher uses the fine-tuned Qwen3 1.7B (`clearleaf-qwen3-1.7b:q8`) with thinking off, one short prompt, 8,192-token context, 4,096-token output cap and temperature zero. [Results and limits](MODEL_CHANGE_8B_TO_1.7B.md). Set `REFERRAL_MODEL` before launching to select another installed model. No model is silently substituted.
 
 ## Start
 
-Double-click `Launch Referral Bot.cmd`. The launcher starts a separate localhost Ollama service on port 11435, disables cloud features, and opens the local browser. No internet or login is required after offline installation. The regular Ollama service on port 11434 is left alone. Keep the launch window open; Ctrl+C stops the application and the model service started by that launcher.
+Double-click `Launch Clear Leaf.cmd`. The launcher starts a separate localhost Ollama service on port 11435, disables cloud features, and opens the local browser. No internet or login is required after offline installation. The regular Ollama service on port 11434 is left alone. Keep the launch window open; Ctrl+C stops the application and the model service started by that launcher.
 
 Attach a packet to create a referral and process it automatically. Attach additional documents to the same case for follow-up. Review missing items, conflicts, grouped information, and the original source together. Save changes before copying or exporting. Every saved review remains distinct from administrative completeness.
 

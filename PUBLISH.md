@@ -37,11 +37,16 @@ fictional examples, tests, research summaries and required notices.
 ## Model distribution
 
 The model is hosted separately at
-[TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4).
+[TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF](https://huggingface.co/TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF).
 Setup downloads the model at the revision pinned in `model-lock.json`.
 The recorded anonymous download and checksum check are in
-[VALIDATION.md](VALIDATION.md) and
-[the download receipt](research/public-download-validation.json).
+[VALIDATION.md](VALIDATION.md).
+
+If the model file on Hugging Face is replaced, update `model-lock.json` (file
+SHA-256, size and revision), `model/manifest.json` and its `manifest_sha256`,
+and the checksums quoted in INSTALL.md, MODEL_CARD.md and MODEL_TERMS.md.
+Changing only the model page's README or license files does not change the
+pinned model file.
 
 Documentation edits do not require replacing model weights or changing the pinned
 model revision. Keep the upstream license and Clear Leaf tuning terms with the
@@ -52,5 +57,4 @@ The updated source also includes about 32 MB of checksum-pinned OCR assets under
 `model/ocr`. Keep these files, their manifest and notices in the source commit;
 each file is below GitHub's ordinary per-file limit. Setup installs them locally
 without OCR downloads. Continue to exclude generated `vendor`, referral storage,
-environment files and the separately downloaded GGUF model. The parent workspace's
-`ClearLeaf-GitHub-Source.zip` is a convenience archive of the prepared source.
+environment files and the separately downloaded GGUF model.

@@ -8,7 +8,7 @@ import time
 from datetime import date
 from pathlib import Path
 from referral_bot.policy import load_policy
-from referral_bot.extraction import Ollama, REFINED_MODEL, comparison
+from referral_bot.extraction import Ollama, comparison
 from referral_bot.models import NEW_FIELDS
 from referral_bot.service import add_upload, process
 from referral_bot.storage import Store
@@ -100,7 +100,7 @@ def run(directory, output):
     output.mkdir(parents=True,exist_ok=True)
     os.environ.setdefault('REFERRAL_OLLAMA_URL','http://127.0.0.1:11435')
     manifest=json.loads((directory/'manifest.json').read_text())
-    client=Ollama(REFINED_MODEL)
+    client=Ollama()
     client.check()
     base_policy = load_policy()
     for row in manifest:

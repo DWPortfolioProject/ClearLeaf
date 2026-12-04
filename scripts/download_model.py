@@ -1,4 +1,4 @@
-"""Download the finished Clear Leaf Q4 model; no base download or training tools."""
+"""Download the finished Clear Leaf model; no base download or training tools."""
 import json
 from pathlib import Path
 import re
@@ -23,11 +23,11 @@ def download_weights(url, destination, expected, size):
     if offset > size:
         raise ValueError(f'Oversized partial download. Move it aside before retrying: {partial}')
     if offset == size:
-        verify(partial, expected)
+        verify_or_discard(partial, expected)
         partial.replace(destination)
         return
     if shutil.disk_usage(destination.parent).free < size - offset + 1024**3:
-        raise ValueError('Not enough free disk space for the model download (about 5 GB plus working room).')
+        raise ValueError(f'Not enough free disk space for the model download (about {size / 1e9:.1f} GB plus 1 GB working room).')
     headers = {'User-Agent': 'ClearLeaf-model-setup'}
     if offset:
         headers['Range'] = f'bytes={offset}-'
@@ -46,7 +46,7 @@ def download_weights(url, destination, expected, size):
             raise ValueError(f'Unexpected model download status: {response.status}')
         done = offset
         last = time.monotonic()
-        print(f'Downloading tuned Q4 model: {done / size:.0%} of {size / 1e9:.2f} GB', flush=True)
+        print(f'Downloading tuned model: {done / size:.0%} of {size / 1e9:.2f} GB', flush=True)
         with partial.open('ab' if offset else 'wb') as stream:
             while block := response.read(4 * 1024**2):
                 if done + len(block) > size:
@@ -59,8 +59,18 @@ def download_weights(url, destination, expected, size):
         if done != size:
             raise ValueError(f'Download interrupted at {done}/{size} bytes. Run setup again to resume.')
     print('Download complete. Verifying SHA-256...', flush=True)
-    verify(partial, expected)
+    verify_or_discard(partial, expected)
     partial.replace(destination)
+
+
+def verify_or_discard(partial, expected):
+    """A full-size download with the wrong checksum can never resume; remove it so a rerun starts fresh."""
+    try:
+        verify(partial, expected)
+    except ValueError:
+        partial.unlink(missing_ok=True)
+        raise ValueError('The downloaded model failed its SHA-256 check (corrupted or changed) and was deleted. '
+                         'Run setup again to download a fresh copy. No model was installed.') from None
 
 
 def main():

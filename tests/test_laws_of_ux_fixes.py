@@ -3,7 +3,7 @@ failure that no longer takes the whole document down. All people are fictional."
 import json
 import pytest
 from referral_bot.dates import assess_date
-from referral_bot.extraction import Ollama, REFINED_MODEL, baseline
+from referral_bot.extraction import Ollama, MODEL, baseline
 from referral_bot.models import Document, Page
 from referral_bot.storage import Store
 from referral_bot.service import add_upload
@@ -25,7 +25,7 @@ def test_a_dotted_date_that_reads_two_ways_is_still_asked_about():
 @pytest.mark.parametrize('raw,expected', [
     ('Invalid extraction after repair: 1 validation error for Evidence quote String should have at least 1 character [type=string_too_short]', 'could not use'),
     ('HTTPConnectionPool(host=127.0.0.1): Max retries exceeded (Connection refused)', 'not running'),
-    ('Model qwen3:8b is not installed. Run the online setup first.', 'not installed'),
+    ('Model qwen3:1.7b is not installed. Run the online setup first.', 'not installed'),
     ('App stopped during processing. Retry this case.', 'was closed'),
     ('Encrypted PDF: supply an unlocked copy.', 'Encrypted PDF: supply an unlocked copy.'),
     ('', 'did not finish'),
@@ -38,7 +38,7 @@ def test_failures_are_explained_in_plain_words(raw, expected):
 def test_value_cited_to_a_blank_line_is_left_out_instead_of_failing_the_document():
     text = 'Hi team,\n\nCould you please see Jane Citizen for review of her asthma.\n\nThanks,\nDr Alan Brown\n'
     doc = Document(document_id='d', filename='note.txt', sha256='x', pages=[Page(number=1, text=text)])
-    client = Ollama(REFINED_MODEL)
+    client = Ollama(MODEL)
     client.complete = lambda *a: json.dumps({'document_type': 'referral_request', 'incomplete': False, 'candidates': [
         {'field': 'patient_name', 'value': 'Jane Citizen', 'line': 3}, {'field': 'medical_history', 'value': 'asthma', 'line': 2}]})
     result = client.extract(doc)

@@ -105,16 +105,16 @@ def apply_draft_change(drafts, draft_key, section, value, field=None):
 def queue_status(case):
     if case['approved_revision'] is not None and case['approved_revision'] == case['revision']:
         return 'Reviewed'
-    return {'new': 'Not processed', 'pending': 'Waiting to process',
-            'processing': 'Processing', 'processing_failed': 'Processing failed',
-            'interrupted': 'Processing interrupted', 'needs_information': 'Needs information',
+    return {'new': 'Not read yet', 'pending': 'Waiting to be read',
+            'processing': 'Being read now', 'processing_failed': 'Could not be read',
+            'interrupted': 'Reading was interrupted', 'needs_information': 'Information needed',
             'needs_manual_review': 'Needs review', 'ready_for_staff_review': 'Ready for review',
-            'supporting_documents_only': 'Referral request needed',
+            'supporting_documents_only': 'No referral letter yet',
             'draft_missing_information_request': 'Information needed', 'needs_contact_lookup': 'Referrer contact needed',
             'needs_routing_review': 'Check the specialty', 'review_possible_duplicate': 'Possible duplicate',
             'needs_priority_clarification': 'Check the urgency', 'request_clearer_or_complete_document': 'Clearer copy needed',
-            'awaiting_referrer': 'Waiting on referrer', 'continued_with_open_items': 'Continued · items open',
-            'needs_reprocessing': 'Reprocess required'}.get(case['status'], case['status'].replace('_', ' ').capitalize())
+            'awaiting_referrer': 'Waiting on referrer', 'continued_with_open_items': 'In progress · items open',
+            'needs_reprocessing': 'Needs reading again'}.get(case['status'], case['status'].replace('_', ' ').capitalize())
 
 
 def source_text(page, anchor=None, full=False):

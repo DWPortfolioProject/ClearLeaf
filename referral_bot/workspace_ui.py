@@ -121,7 +121,7 @@ class ProcessingProgress:
         self.publish()
 
     def finish(self, error=None):
-        self.state='error' if error else 'complete';self.stage='Processing stopped' if error else 'Processing finished'
+        self.state='error' if error else 'complete';self.stage='Reading stopped' if error else 'Processing finished'
         self.detail=plain_error(error)+' Use "Try again" below.' if error else 'Results are available. Staff review is still required; processing finished does not mean referral ready.'
         if not error:self.fraction=1
         self.remaining=None
@@ -148,16 +148,16 @@ class ObservedOllama(Ollama):
 
 
 def saved_progress(store, case):
-    idle=dict(state='idle',stage='Ready for documents',detail='Progress and a remaining-time estimate appear here during processing.',progress=0,elapsed=0,remaining=None)
+    idle=dict(state='idle',stage='Ready',detail='When you add a referral, progress and the time left show here.',progress=0,elapsed=0,remaining=None)
     if not case:return idle
     with store.connect() as db:
         job=db.execute('SELECT * FROM jobs WHERE case_id=? ORDER BY started DESC LIMIT 1',(case['id'],)).fetchone()
     if not job or case['status'] in ('new','pending'):return idle
     elapsed=max(0,(datetime.fromisoformat(job['finished'])-datetime.fromisoformat(job['started'])).total_seconds()) if job['finished'] else max(0,(datetime.now(timezone.utc)-datetime.fromisoformat(job['started'])).total_seconds())
-    if case['status']=='processing':return dict(idle,state='running',stage='Processing in another window',detail='Keep the processing window open. Reload this view to see its latest result.',elapsed=elapsed,progress=.1)
+    if case['status']=='processing':return dict(idle,state='running',stage='Being read in another window',detail='Keep that window open. Reload this page to see the result.',elapsed=elapsed,progress=.1)
     if case['status'] in ('processing_failed','interrupted'):
-        return dict(idle,state='error',stage='Processing stopped',detail=plain_error(job['error'] or 'interrupted')+' Use "Try again" below.',elapsed=elapsed)
-    return dict(idle,state='complete',stage='Last processing finished',detail='Staff review is still required. A finished run does not mean the referral is complete.',progress=1,elapsed=elapsed)
+        return dict(idle,state='error',stage='Reading stopped',detail=plain_error(job['error'] or 'interrupted')+' Use "Try again" below.',elapsed=elapsed)
+    return dict(idle,state='complete',stage='Finished reading',detail='Please check the details below. Finished reading does not mean the referral is complete.',progress=1,elapsed=elapsed)
 
 
 def script_data(value):

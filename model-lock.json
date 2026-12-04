@@ -1,10 +1,10 @@
 {
-  "model_sha256": "8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde",
-  "model_bytes": 5027783680,
-  "model_tag": "referral-refinement-v2:q4",
-  "manifest_sha256": "5a9669b6b74538b31b8250051ba066b38c24f1e0393c167be96afd299efe21ad",
-  "download_repo": "TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4",
-  "download_filename": "ClearLeaf-Qwen3-8B-Q4_K_M.gguf",
-  "download_url": "https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4/resolve/6d0a231600b548f9ea1a9d4bd6bc5df9399756df/ClearLeaf-Qwen3-8B-Q4_K_M.gguf?download=true",
-  "download_revision": "6d0a231600b548f9ea1a9d4bd6bc5df9399756df"
+  "model_sha256": "fae5c9860d7e20c2493b8647e978c46b84f6640e2c0e10a08a553572c2aac0bf",
+  "model_bytes": 1834426208,
+  "model_tag": "clearleaf-qwen3-1.7b:q8",
+  "manifest_sha256": "41b55201c36c1eb276b1b8dfa3188144ade8f27d3db3e6fd6bb6e24a38dc20ba",
+  "download_repo": "TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF",
+  "download_filename": "clearleaf-1.7b-Q8_0.gguf",
+  "download_url": "https://huggingface.co/TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF/resolve/439cdbd800d3aa6cb9301010953bcbcd3b5f1f29/clearleaf-1.7b-Q8_0.gguf?download=true",
+  "download_revision": "439cdbd800d3aa6cb9301010953bcbcd3b5f1f29"
 }

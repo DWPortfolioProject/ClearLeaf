@@ -1,17 +1,17 @@
 # Clear Leaf model licensing and modification notice
 
-Clear Leaf's tuning contributions incorporated into the fine-tuned Q4 model
-are offered under
+Clear Leaf's tuning contributions incorporated into the fine-tuned Qwen3 1.7B
+model are offered under
 **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**,
 to the extent the project owns applicable rights. See MODEL_NONCOMMERCIAL_LICENSE.txt.
 Commercial use of those contributions is not granted under these terms. Attribution
 should identify the Clear Leaf project and this fine-tuned model.
 
-The model was modified from Qwen/Qwen3-8B revision
-`b968826d9c46dd6066d109eabc6255188de91218` using the project's synthetic referral
-training data and selected LoRA checkpoint 50, then merged and quantized Q4_K_M.
+The model was modified from Qwen/Qwen3-1.7B revision
+`70d244cc86ccca08cf5af4e1e306ecf908b1ad5e` using the project's synthetic referral
+training data and plain LoRA (rank 16), then merged and quantized Q8_0.
 Final weight SHA-256:
-`8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde`.
+`fae5c9860d7e20c2493b8647e978c46b84f6640e2c0e10a08a553572c2aac0bf`.
 The model weights are unchanged by this licensing notice.
 
 **Upstream Qwen material retains Apache License 2.0.** Its license and attribution

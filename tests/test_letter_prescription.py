@@ -1,6 +1,6 @@
 import json
 from referral_bot.documents import read_document
-from referral_bot.extraction import baseline,Ollama,REFINED_MODEL,reconcile,validate_evidence
+from referral_bot.extraction import baseline,Ollama,MODEL,reconcile,validate_evidence
 from referral_bot.models import Page
 from referral_bot.rules import review
 from referral_bot.service import validate_coverage
@@ -64,7 +64,7 @@ def letter():
 
 
 def test_letter_roles_full_sections_and_continuation_identity_need_no_model_guess():
-    doc=letter();client=Ollama(REFINED_MODEL);client.complete=lambda *a:(_ for _ in ()).throw(AssertionError('All supplied blocks are explicit'))
+    doc=letter();client=Ollama(MODEL);client.complete=lambda *a:(_ for _ in ()).throw(AssertionError('All supplied blocks are explicit'))
     extracted=client.extract(doc);validate_evidence(extracted,[doc]);validate_coverage(extracted,doc)
     result=review(reconcile({'letter':extracted}),[doc]);v=result.facts.values
     assert v['patient_name']=='Jamie Example' and v['patient_local_id']=='SYN-LETTER-22'
@@ -150,7 +150,7 @@ PRESCRIBER
 Dr Fictional Author
 Prescriber No.: 1234567
 Signed (electronic): Dr Fictional Author'''
-    doc=read_document('rx.txt',text.encode(),'rx');client=Ollama(REFINED_MODEL)
+    doc=read_document('rx.txt',text.encode(),'rx');client=Ollama(MODEL)
     client.complete=lambda *a:(_ for _ in ()).throw(AssertionError('No model generation needed'))
     result=review(reconcile({'rx':client.extract(doc)}),[doc])
     assert result.status=='supporting_documents_only'

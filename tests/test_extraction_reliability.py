@@ -1,7 +1,7 @@
 import json
 import pytest
 from referral_bot.documents import read_document, virtual_pages
-from referral_bot.extraction import Ollama, REFINED_MODEL, reconcile, validate_evidence
+from referral_bot.extraction import Ollama, MODEL, reconcile, validate_evidence
 from referral_bot.rules import review
 from referral_bot.service import validate_coverage, process, add_upload
 from referral_bot.storage import Store
@@ -18,7 +18,7 @@ def reply(bad=True):
 
 
 def test_bad_value_is_withheld_after_one_repair_without_discarding_verified_fields():
-    doc=model_doc();client=Ollama(REFINED_MODEL);calls=[]
+    doc=model_doc();client=Ollama(MODEL);calls=[]
     def complete(system,content,schema):calls.append(content);return reply()
     client.complete=complete
     extracted=client.extract(doc)
@@ -37,7 +37,7 @@ def test_bad_value_is_withheld_after_one_repair_without_discarding_verified_fiel
 
 
 def test_successful_repair_needs_no_extra_review_and_does_not_add_calls():
-    doc=model_doc();client=Ollama(REFINED_MODEL);answers=iter([reply(),reply(False)])
+    doc=model_doc();client=Ollama(MODEL);answers=iter([reply(),reply(False)])
     client.complete=lambda *args:next(answers)
     extracted=client.extract(doc)
     assert client.retries==1 and not extracted.rejected_candidates
@@ -45,7 +45,7 @@ def test_successful_repair_needs_no_extra_review_and_does_not_add_calls():
 
 
 def test_withheld_value_is_visible_even_when_another_value_for_same_field_is_accepted():
-    doc=model_doc();client=Ollama(REFINED_MODEL)
+    doc=model_doc();client=Ollama(MODEL)
     payload=json.loads(reply());payload['candidates'].append(dict(field='presenting_complaint',value='a racing heart',line=11))
     client.complete=lambda *args:json.dumps(payload)
     checked=review(reconcile({'synthetic':client.extract(doc)}),[doc])
@@ -56,7 +56,7 @@ def test_withheld_value_is_visible_even_when_another_value_for_same_field_is_acc
 @pytest.mark.parametrize('candidate',[dict(field='presenting_complaint',value='a racing heart',line=999),dict(field='presenting_complaint',value='a racing heart',line=11,end_line=999)])
 def test_invalid_citations_still_fail_whole_job_and_do_not_create_cache(tmp_path,candidate):
     store=Store(tmp_path);cid=store.new_case();doc=model_doc();add_upload(store,cid,doc.filename,doc.pages[0].text.encode())
-    client=Ollama(REFINED_MODEL);client.check=lambda:None
+    client=Ollama(MODEL);client.check=lambda:None
     client.complete=lambda *a:json.dumps(dict(document_type='referral_request',candidates=[candidate],incomplete=False))
     with pytest.raises(ValueError,match='outside this chunk'):process(store,cid,client=client)
     assert store.get(cid)['status']=='processing_failed' and store.get(cid)['result'] is None

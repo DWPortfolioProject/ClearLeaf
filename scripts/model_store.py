@@ -36,19 +36,19 @@ def install_model(root, gguf, lock):
         temporary = destination.with_name(destination.name + '.partial')
         if source == gguf:
             try:
-                os.link(source, temporary)  # Same-volume hard link avoids a second 5 GB copy.
+                os.link(source, temporary)  # Same-volume hard link avoids a second copy of the model.
             except OSError:
                 shutil.copyfile(source, temporary)
         else:
             shutil.copyfile(source, temporary)
         verify(temporary, expected)
         temporary.replace(destination)
-    destination = store / 'manifests/registry.ollama.ai/library/referral-refinement-v2/q4'
+    destination = store / 'manifests/registry.ollama.ai/library' / lock['model_tag'].replace(':', '/')
     destination.parent.mkdir(parents=True, exist_ok=True)
     if destination.exists():
         verify(destination, lock['manifest_sha256'])
     else:
-        temporary = destination.with_name('q4.partial')
+        temporary = destination.with_name(destination.name + '.partial')
         shutil.copyfile(root / 'model/manifest.json', temporary)
         temporary.replace(destination)
 

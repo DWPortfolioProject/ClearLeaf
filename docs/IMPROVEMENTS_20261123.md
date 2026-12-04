@@ -75,7 +75,7 @@ Added 2 December 2026:
 - **Graphics card.** Before processing, the app asks the local model service to unload
   other models, and warns when its own model is not fully on the graphics card (which
   makes it several times slower).
-- **Switches, all off by default:** `REFERRAL_WHOLE_PAGE=1` (send whole pages),
+- **Switches, all off by default at the time (the short prompt became the default on 3 December 2026):** `REFERRAL_WHOLE_PAGE=1` (send whole pages),
   `REFERRAL_PROMPT=short` (shorter instructions), `REFERRAL_THINKING=0/1`.
 
 ## 4. The review screen

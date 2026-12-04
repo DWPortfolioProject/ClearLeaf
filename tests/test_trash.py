@@ -125,9 +125,51 @@ def test_delete_dialog_cancel_move_undo_and_trash_restore(tmp_path, monkeypatch)
     next(b for b in app.button if b.label == 'Move to Trash').click().run()
     app.button('nav_trash').click().run()
     assert any(h.value == 'Trash' for h in app.title)
-    app.button('restore_' + cid).click().run()
-    assert not app.exception and app.session_state['case_id'] == cid
+    app.checkbox('trash_tick_all').check().run()
+    next(b for b in app.button if b.label == 'Put back 1').click().run()
+    assert not app.exception and store.get(cid)['deleted_at'] is None
     assert store.get(cid)['approved_revision'] == store.get(cid)['revision']
+
+
+def test_purge_erases_a_trashed_referral_and_refuses_an_active_one(tmp_path):
+    store = Store(tmp_path)
+    cid, _ = referral(store)
+    keep, _ = referral(store)
+    original = store.root / store.documents(cid)[0].original_path
+    with pytest.raises(ValueError):
+        store.purge_case(cid)          # not in Trash yet
+    store.trash_case(cid)
+    store.purge_case(cid)
+    store.purge_case(cid)              # already gone: nothing to do
+    assert not original.exists()
+    assert [c['id'] for c in store.list_cases()] == [keep] and store.list_cases(trashed=True) == []
+    with store.connect() as db:
+        for table in ('documents', 'jobs', 'events', 'messages', 'working_drafts'):
+            assert db.execute(f'SELECT COUNT(*) FROM {table} WHERE case_id=?', (cid,)).fetchone()[0] == 0
+    assert store.documents(keep) and store.get(keep)['result']
+
+
+def test_select_several_moves_them_to_trash_then_deletes_for_good(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    ids = [referral(store)[0] for _ in range(3)]
+    app = app_for(tmp_path, monkeypatch, ids[0])
+    app.button('nav_manage').click().run()
+    assert any(h.value == 'Select several referrals' for h in app.title)
+    assert next(b for b in app.button if b.label == 'Move to Trash').disabled     # nothing ticked yet
+    app.checkbox('manage_tick_all_All').check().run()
+    next(b for b in app.button if b.label == 'Move 3 to Trash').click().run()
+    app.button('bulk_cancel').click().run()
+    assert len(store.list_cases()) == 3                                            # cancel changes nothing
+    next(b for b in app.button if b.label == 'Move 3 to Trash').click().run()
+    app.button('bulk_confirm').click().run()
+    assert not app.exception and len(store.list_cases(trashed=True)) == 3 and store.list_cases() == []
+    app.button('nav_trash').click().run()
+    app.checkbox('trash_tick_all').check().run()
+    next(b for b in app.button if b.label == 'Delete 3 for good').click().run()
+    assert app.button('bulk_confirm').disabled                                     # needs the tick first
+    next(c for c in app.checkbox if 'cannot be brought back' in c.label).check().run()
+    app.button('bulk_confirm').click().run()
+    assert not app.exception and store.list_cases(trashed=True) == []
 
 
 def test_dirty_processing_failed_unprocessed_and_stale_window(tmp_path, monkeypatch):
@@ -148,3 +190,36 @@ def test_dirty_processing_failed_unprocessed_and_stale_window(tmp_path, monkeypa
         app.run()
         assert not app.exception
         assert app.button('delete_referral').disabled == (status == 'processing')
+
+
+class FakeUpload:
+    def __init__(self, name, text):
+        self.name, self.data, self.size = name, text.encode(), len(text.encode())
+
+    def getvalue(self):
+        return self.data
+
+
+def two_referrals():
+    letter = ('REFERRAL LETTER\nPatient name: {name}\nDate of birth: 1980-01-23\nReferring clinician: Dr Robin Example\n'
+              'Requested specialty: Cardiology\nReferral date: 2026-11-02\n')
+    return [FakeUpload('first.txt', letter.format(name='Morgan Sample')), FakeUpload('second.txt', letter.format(name='Jordan Example'))]
+
+
+@pytest.mark.parametrize('button,referrals', [('file_separate', 2), ('file_together', 1)])
+def test_several_files_are_filed_only_after_the_user_says_how(tmp_path, monkeypatch, button, referrals):
+    import streamlit
+    store = Store(tmp_path)
+    app = app_for(tmp_path, monkeypatch, None)
+    next(r for r in app.radio if r.label == 'How documents are read').set_value('Rules only, no AI').run()
+    monkeypatch.setattr(streamlit, 'file_uploader', lambda *args, **kwargs: two_referrals())
+    app.run()
+    assert not app.exception and store.list_cases() == []          # nothing is read until the user chooses
+    assert any('2 different patients' in c.value for c in app.caption)
+    app.button(button).click().run()
+    assert not app.exception
+    cases = store.list_cases()
+    assert len(cases) == referrals and sum(len(store.documents(c['id'])) for c in cases) == 2
+    if referrals == 2:
+        assert {c['title'] for c in cases} == {'Morgan Sample', 'Jordan Example'}
+        assert app.session_state['case_id'] is None and len(app.session_state['just_added']) == 2

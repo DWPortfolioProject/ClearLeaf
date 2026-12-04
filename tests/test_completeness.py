@@ -4,7 +4,7 @@ from datetime import date
 import pytest
 from referral_bot.models import NEW_FIELDS, SCHEMA_VERSION
 from referral_bot.documents import read_document
-from referral_bot.extraction import baseline, reconcile, Ollama, REFINED_MODEL
+from referral_bot.extraction import baseline, reconcile, Ollama, MODEL
 from referral_bot.rules import review
 from referral_bot.policy import load_policy, policy_digest, save_policy, validate_policy
 from referral_bot.completeness import valid_npi, make_verification, report_key
@@ -146,13 +146,11 @@ def test_policy_atomic_save_backup_and_stale_save_rejection(tmp_path):
     assert load_policy(path) == saved
 
 
-def test_runtime_extension_does_not_redefine_historical_contract(monkeypatch):
-    from referral_bot.refinement_contract import SYSTEM, SCHEMA
+def test_long_prompt_names_the_added_fields_and_keeps_model_settings(monkeypatch):
     monkeypatch.setenv('REFERRAL_INTAKE_GUIDANCE','intake-v1')
-    client = Ollama(REFINED_MODEL)
+    monkeypatch.setenv('REFERRAL_PROMPT','long')
+    client = Ollama(MODEL)
     assert all(f in client.system for f in NEW_FIELDS)
-    assert 'insurance_group_number' not in SYSTEM
-    assert 'insurance_group_number' not in SCHEMA['$defs']['CompactCandidate']['properties']['field']['enum']
     assert SCHEMA_VERSION == 6 and client.thinking is False and client.num_predict == 4096
 
 

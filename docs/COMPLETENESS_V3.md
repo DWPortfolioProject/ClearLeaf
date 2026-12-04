@@ -1,10 +1,8 @@
 # Expanded referral completeness checks
 
-> Historical implementation record. For the current schema, defaults and evaluation limits, see [the scope audit](SCOPE_AUDIT_20261120.md) and [changelog](CHANGELOG.md). Development-only previews and screenshots are not included in this source package.
-
 This is the historical v3 implementation and twelve-packet development report. The current runtime uses the [automatic screening preset and clinical schema 4](SCREENING_DEFAULTS.md), adding six authorization/request fields. The results below have not been rerun or changed.
 
-Clear Leaf now extracts 60 fields: the original 40 plus 20 coverage, authorization, consultation, clinical-currentness, record and provider fields. The revised QLoRA weights remain unchanged. Its archived prompt remains intact; a versioned administrative-fields appendix and expanded runtime grammar are applied locally. Thinking stays off, with 8,192 context tokens, 2,048 output tokens, temperature zero, seed 20261110, sequential calls and one repair allowance. Check local setup displays the active prompt version/digest and clinical schema.
+Clear Leaf now extracts 60 fields: the original 40 plus 20 coverage, authorization, consultation, clinical-currentness, record and provider fields. The model weights then in use were unchanged. (That model was replaced on 3 December 2026; see [the model change](MODEL_CHANGE_8B_TO_1.7B.md).) Its archived prompt remains intact; a versioned administrative-fields appendix and expanded runtime grammar are applied locally. Thinking stays off, with 8,192 context tokens, 2,048 output tokens, temperature zero, seed 20261110, sequential calls and one repair allowance. Check local setup displays the active prompt version/digest and clinical schema.
 
 ## Office checklist
 

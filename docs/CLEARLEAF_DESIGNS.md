@@ -1,20 +1,18 @@
 # Clear Leaf desktop design previews
 
-> Historical implementation record. For the current schema, defaults and evaluation limits, see [the scope audit](SCOPE_AUDIT_20261120.md) and [changelog](CHANGELOG.md). Development-only previews and screenshots are not included in this source package.
-
 Workbench was selected and implemented in the working local application. See [the Workbench usage guide](WORKBENCH.md) and [current root design system](../DESIGN.md). These clickable alternatives remain historical comparison artifacts; Desk and Guide remain alternatives. Their synthetic browser-storage workflows are separate from the real app's local processing and saved data.
 
 ## Open the previews
 
-Open the gallery (`../designs/clearleaf/index.html`, development artifact) directly from disk in a desktop browser. JavaScript must be enabled. All HTML, CSS, JavaScript, icons, and the transparent leaf logo are local; there are no frontend runtime dependencies, font downloads, CDNs, or model calls.
+Open [the gallery](../designs/clearleaf/index.html) directly from disk in a desktop browser. JavaScript must be enabled. All HTML, CSS, JavaScript, icons, and the transparent leaf logo are local; there are no frontend runtime dependencies, font downloads, CDNs, or model calls.
 
 When the owned preview server is running, the same gallery is available at [localhost](http://127.0.0.1:8768/). A server is optional. The portable package is `designs/Clear-Leaf-Desktop-Concepts.zip`; extract it before opening `index.html`.
 
 | Alternative | Open | Distinct behavior |
 | --- | --- | --- |
-| Workbench | workbench.html (`../designs/clearleaf/workbench.html`, development artifact) | Persistent intake queue and compact evidence inspector |
-| Desk | desk.html (`../designs/clearleaf/desk.html`, development artifact) | Warm open workspace with facing document and details |
-| Guide | guide.html (`../designs/clearleaf/guide.html`, development artifact) | Attach / Review / Save path and centered review canvas |
+| Workbench | [workbench.html](../designs/clearleaf/workbench.html) | Persistent intake queue and compact evidence inspector |
+| Desk | [desk.html](../designs/clearleaf/desk.html) | Warm open workspace with facing document and details |
+| Guide | [guide.html](../designs/clearleaf/guide.html) | Attach / Review / Save path and centered review canvas |
 
 The supported scope is desktop only: 1280×900, 1440×1000, and 1920×1080. Narrow-screen fallbacks are incidental.
 
@@ -31,9 +29,9 @@ Reviewed and complete remain separate. A saved review may still show outstanding
 
 ## Design and logo records
 
-The scoped design system (`../.impeccable/concepts/clearleaf/DESIGN.md`, development artifact) derives reusable tokens and variant differences from actual CSS. Its scoped sidecar (`../.impeccable/concepts/clearleaf/.impeccable/design.json`, development artifact) contains component previews, motion, breakpoints, and narrative extensions. These development records are outside the served preview directory and are not part of the public browser package.
+The [scoped design system](../.impeccable/concepts/clearleaf/DESIGN.md) derives reusable tokens and variant differences from actual CSS. Its [scoped sidecar](../.impeccable/concepts/clearleaf/.impeccable/design.json) contains component previews, motion, breakpoints, and narrative extensions. These development records are outside the served preview directory and are not part of the public browser package.
 
-The approved leaf logo (`../designs/clearleaf/assets/clear-leaf-mark.png`, development artifact) is a transparent 1254×1254 PNG generated through the built-in image tool. Its exact generation prompt is embedded under PNG metadata key `impeccable:prompt` and preserved in logo-prompt.txt (`../.impeccable/concepts/clearleaf/logo-prompt.txt`, development artifact). No raster design comps were used.
+The approved [leaf logo](../designs/clearleaf/assets/clear-leaf-mark.png) is a transparent 1254×1254 PNG generated through the built-in image tool. Its exact generation prompt is embedded under PNG metadata key `impeccable:prompt` and preserved in [logo-prompt.txt](../.impeccable/concepts/clearleaf/logo-prompt.txt). No raster design comps were used.
 
-The original contract (`../.impeccable/concepts/clearleaf/brief.md`, development artifact) and preview surface record (`../.impeccable/surfaces/designs-clearleaf-index-html.md`, development artifact) preserve the comparison's historical scope. The later implementation contract (`../.impeccable/surfaces/app-py.md`, development artifact) records the user's Workbench selection. Root product-schema drift remains unrepaired. Preview verification establishes no extraction accuracy or measured time-savings claim.
+The [original contract](../.impeccable/concepts/clearleaf/brief.md) and [preview surface record](../.impeccable/surfaces/designs-clearleaf-index-html.md) preserve the comparison's historical scope. The later [implementation contract](../.impeccable/surfaces/app-py.md) records the user's Workbench selection. Root product-schema drift remains unrepaired. Preview verification establishes no extraction accuracy or measured time-savings claim.
 

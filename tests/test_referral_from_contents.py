@@ -124,3 +124,72 @@ def test_reports_stay_supporting_documents():
               'Reason for referral: biopsy of pancreatic mass\nCould you please see the attached images.\nRegards,\nDr Anish Brown\n')
     _, result, found = read(report)
     assert result.document_type == 'supplement' and 'referring_clinician' not in found
+
+
+FAX_COVER = ('FAX COVER SHEET\n\nTO: Southside Rheumatology Clinic\nFROM: Dr Anton Whitby, Greenfields GP Clinic\n'
+             'FAX: (02) 5550 6463   PHONE: (02) 5550 7997\nDATE: 24 Jun 2026   PAGES: 5\n\nMESSAGE\n'
+             'Miss Yasmin Ivanov (date of birth 9 August 1948) needs an opinion on inflammatory\nback pain.\n'
+             'This is a referral to Rheumatology at the Southside Rheumatology Clinic. Routine\nreview is requested.\n')
+
+
+def test_fax_cover_sheet_from_a_doctor_with_a_request_is_a_referral():
+    _, result, found = read(FAX_COVER)
+    assert result.document_type == 'referral_request'
+    assert found['referring_clinician'] == ['Dr Anton Whitby'] and found['referring_organization'] == ['Greenfields GP Clinic']
+    assert not [r for r in result.rejected_candidates if 'not a referral' in r['reason']]
+
+
+def test_fax_cover_sheet_with_no_request_is_not_a_referral():
+    results = ('FAX COVER SHEET\n\nTO: Greenfields GP Clinic\nFROM: Dr Lena Marsh, City Pathology\nDATE: 24 Jun 2026   PAGES: 2\n\n'
+               'MESSAGE\nResults for Miss Yasmin Ivanov attached. CRP was 22 mg/L.\n')
+    assert read(results)[1].document_type == 'other'
+
+
+@pytest.mark.parametrize('opening', [
+    'I would be grateful for assessment of recurrent urinary tract infections.',
+    'Mrs Leilani Moreau needs further investigation of recurrent urinary tract infections.',
+    'She needs to be seen in Urology. Semi-urgent review is requested.',
+    'I would appreciate your opinion on her recurrent urinary tract infections.'])
+def test_letter_to_a_doctor_is_recognised_whatever_words_ask_for_the_review(opening):
+    letter = ('Canal Street Medical\n292 Mill Road, Toowong\n\n18 December 2026\n\nRiverside Urology Centre\n\nDear Doctor,\n\n'
+              'Re: Miss Leilani Moreau, DOB 11 January 1947\n\n' + opening + '\n\nWith thanks,\n\nDr Hamid Prentice\n')
+    assert read(letter)[1].document_type == 'referral_request'
+
+
+def test_ereferral_printout_heading_is_a_referral_heading():
+    printout = ('eReferral\nReferral ID: ER-482689   Printed: 13 September 2026\n\nPatient: Siobhan Hartigan\n'
+                'Sender: Dr Oluwaseun Rossi (Old Mill Family Clinic)\nRecipient: Riverside Orthopaedics Centre\nUrgency: Urgent\n')
+    assert read(printout)[1].document_type == 'referral_request'
+
+
+def test_two_different_referral_labels_are_enough_without_a_heading():
+    form = 'Patient name: Morgan Sample\nReferring clinician: Dr Robin Example\nRequested specialty: Cardiology\n'
+    assert read(form)[1].document_type == 'referral_request'
+    assert read('Patient name: Morgan Sample\nReferring clinician: Dr Robin Example\n')[1].document_type == 'other'
+
+
+def test_generated_referrals_of_every_layout_are_recognised():
+    """A guard for the future: almost every referral the training generator can write must be read as a referral."""
+    import os, random
+    before = dict(os.environ)
+    import pytest
+    pytest.importorskip('evaluation.small_model_data')  # the training generator is not part of every copy
+    from evaluation.small_model_data import LAYOUTS, Case
+    os.environ.clear(); os.environ.update(before)  # that module sets training settings when imported
+    rng = random.Random(77)
+    missed = []
+    for layout in LAYOUTS:
+        for _ in range(40):
+            lines, _facts = LAYOUTS[layout](Case(rng), rng).render()
+            if read('\n'.join(lines))[1].document_type != 'referral_request':
+                missed.append(layout)
+    assert len(missed) <= 2, missed
+
+
+def test_fax_header_date_beside_the_page_count_is_the_referral_date():
+    _, result, found = read(FAX_COVER)
+    assert found['referral_date'] == ['24 Jun 2026']
+    assert found['referrer_phone'] == ['(02) 5550 7997'] and found['referrer_fax'] == ['(02) 5550 6463']
+    # A date beside something else is still left alone.
+    other = FAX_COVER.replace('DATE: 24 Jun 2026   PAGES: 5', 'DATE: 24 Jun 2026   DOB: 9 August 1948')
+    assert 'referral_date' not in read(other)[2]

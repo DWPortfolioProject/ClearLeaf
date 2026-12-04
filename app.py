@@ -12,7 +12,7 @@ from pathlib import Path
 import streamlit as st
 from referral_bot.storage import Store
 from referral_bot.documents import PDF_LOCK
-from referral_bot.extraction import MODEL, REFINED_MODEL
+from referral_bot.extraction import MODEL
 from referral_bot.service import add_upload, process, diagnostics, change_date_order, confirm_attachment_identity
 from referral_bot.models import CaseReview, Candidate, Evidence, FIELDS, GROUPS, SCHEMA_VERSION, unassessed_fields
 from referral_bot.rules import review, intake_summary, load_policy
@@ -29,7 +29,7 @@ from referral_bot.workbench import (GROUP_LABELS, LONG_FIELDS, field_label, grou
 
 ROOT = Path(__file__).resolve().parent
 ACTIVE_MODEL = os.environ.get('REFERRAL_MODEL', MODEL)
-MODEL_LABEL = 'Revised QLoRA Qwen3 8B' if ACTIVE_MODEL == REFINED_MODEL else 'Qwen3 8B'
+MODEL_LABEL = 'Clear Leaf Qwen3 1.7B (tuned)' if ACTIVE_MODEL == MODEL else ACTIVE_MODEL
 DATA = Path(os.environ.get('REFERRAL_DATA_DIR', ROOT / 'data'))
 st.set_page_config(page_title='Clear Leaf', page_icon=str(ROOT / 'assets/clear-leaf-mark.png'),
                    layout='wide', initial_sidebar_state='expanded')
@@ -90,7 +90,7 @@ def page_image(path, filename, number, content_hash):
 
 
 def select_case(case_id=None):
-    if st.session_state.get('queue_mode') == 'setup':
+    if st.session_state.get('queue_mode') in ('setup', 'manage'):
         st.session_state.queue_mode = 'all'
     if case_id and case_id != st.session_state.get('case_id'):
         st.session_state['source_open_' + case_id] = False
@@ -103,6 +103,7 @@ def select_case(case_id=None):
 
 def change_queue(mode):
     st.session_state.queue_mode = mode
+    st.session_state.pop('bulk_pending', None)
     if mode == 'trash':
         st.session_state.case_id = None
     st.session_state.scroll_request = ('referral-header' if st.session_state.get('case_id') and mode != 'setup' else 'workspace-start', time.monotonic_ns())
@@ -185,7 +186,7 @@ def clear_case_state(case_id):
     for document in store.documents(case_id):
         st.session_state.pop('exclusion_' + document.document_id, None)
     for key in list(st.session_state):
-        if case_id in key and key not in ('review_drafts', 'dirty_cases'):
+        if case_id in key and key not in ('review_drafts', 'dirty_cases') and not key.startswith(('manage_table_', 'trash_table_')):
             del st.session_state[key]
 
 
@@ -270,6 +271,180 @@ def run_processing(case_id, tracker=None):
         if client is not None:client.session.close()
 
 
+QUEUE_GROUPS = ('To do', 'Waiting on the referrer', 'Could not be read', 'Reviewed')
+UNREAD_STATES = ('Could not be read', 'Reading was interrupted', 'Not read yet', 'Waiting to be read')
+
+
+def describe_entry(entry, filenames, recoverable):
+    """How one referral reads in a list: (name, status, group)."""
+    name = entry['title']
+    # A referral with no patient name yet is named by its file.
+    if name in ('Untitled referral', 'Identity unresolved') and filenames.get(entry['id']):
+        name = filenames[entry['id']]
+    status = ('Unsaved changes' if st.session_state.get('dirty_cases', {}).get(entry['id'])
+              else 'Unsaved edits kept' if entry['id'] in recoverable else queue_status(entry))
+    group = ('Reviewed' if status == 'Reviewed' else 'Waiting on the referrer' if status == 'Waiting on referrer'
+             else 'Could not be read' if status in UNREAD_STATES else 'To do')
+    return name, status, group
+
+
+def when_text(stamp):
+    when = datetime.fromisoformat(stamp).astimezone()
+    return when.strftime('%I:%M %p').lstrip('0') if when.date() == datetime.now().astimezone().date() else when.strftime('%d %b %Y').lstrip('0')
+
+
+def patients_named(uploads):
+    """Patient names the rules can see in plain-text uploads; a quick hint only, never a decision."""
+    from referral_bot.documents import read_document
+    from referral_bot.extraction import baseline
+    names = []
+    for upload in uploads[:40]:
+        if not upload.name.lower().endswith('.txt') or upload.size > 200_000:
+            continue
+        try:
+            found = baseline(read_document(upload.name, upload.getvalue(), 'hint'))
+        except (ValueError, OSError):
+            continue
+        for candidate in found.candidates:
+            if candidate.field == 'patient_name':
+                key = ' '.join(sorted(re.sub(r'[^a-z ]', ' ', candidate.value.casefold()).split()))
+                if key and key not in [k for k, _ in names]:
+                    names.append((key, candidate.value))
+                break
+    return [shown for _, shown in names]
+
+
+def file_several(uploads):
+    """Ask how several chosen files should be filed. Returns 'separate', 'together' or None (not chosen yet)."""
+    count = len(uploads)
+    names = patients_named(uploads)
+    with st.container(border=True, key='several_files'):
+        st.markdown(f'**You chose {count} files. Are they for one patient, or for different patients?**')
+        if len(names) > 1:
+            st.caption(safe_text(f'They look like {len(names)} different patients: ' + ', '.join(names[:4]) + (' and others' if len(names) > 4 else '') + '.'))
+        elif len(names) == 1:
+            st.caption(safe_text(f'They look like one patient: {names[0]}.'))
+        apart, together = st.columns(2)
+        with apart:
+            separate = st.button(f'Different patients: make {count} referrals', key='file_separate', width='stretch',
+                                 type='primary' if len(names) != 1 else 'secondary', icon=':material/call_split:')
+            st.caption('Each file becomes its own referral in the list.')
+        with together:
+            one = st.button('One patient: make 1 referral', key='file_together', width='stretch',
+                            type='primary' if len(names) == 1 else 'secondary', icon=':material/folder:')
+            st.caption('A referral letter together with its notes or reports.')
+    return 'separate' if separate else 'together' if one else None
+
+
+def add_separate_referrals(uploads, upload_key):
+    """One referral per file, read one after another, with a count the user can follow."""
+    total = len(uploads)
+    overall = st.progress(0.0, text=f'Reading referral 1 of {total}')
+    added, problems = [], []
+    for index, upload in enumerate(uploads):
+        overall.progress(index / total, text=safe_text(f'Reading referral {index + 1} of {total}: {upload.name}'))
+        cid = store.new_case()
+        try:
+            add_upload(store, cid, upload.name, upload.getvalue())
+        except (ValueError, OSError) as exc:
+            problems.append(f'{upload.name}: {exc}')
+            store.trash_case(cid)
+            store.purge_case(cid)
+            continue
+        run_processing(cid, new_processing_progress())
+        added.append(cid)
+    overall.progress(1.0, text=f'Finished reading {len(added)} of {total}')
+    st.session_state.last_upload = upload_key
+    st.session_state.upload_generation = st.session_state.get('upload_generation', 0) + 1
+    st.session_state.case_id = None
+    st.session_state.just_added = added
+    st.session_state.flash = (f'{len(added)} referral{"s" if len(added) != 1 else ""} added. They are listed below and at the top of the list on the left.'
+                              + (' Not added: ' + '; '.join(problems) if problems else ''))
+    st.rerun()
+
+
+def run_again(case_ids):
+    """Read the chosen referrals again, one after another."""
+    total = len(case_ids)
+    overall = st.progress(0.0, text=f'Reading referral 1 of {total}')
+    for index, cid in enumerate(case_ids):
+        overall.progress(index / total, text=safe_text(f'Reading referral {index + 1} of {total}: {store.get(cid)["title"]}'))
+        run_processing(cid, new_processing_progress())
+    st.session_state.flash = f'Read {total} referral{"s" if total != 1 else ""} again.'
+    st.session_state.manage_generation = st.session_state.get('manage_generation', 0) + 1
+    st.rerun()
+
+
+def cancel_bulk():
+    st.session_state.pop('bulk_pending', None)
+
+
+@st.dialog('Move to Trash', on_dismiss=cancel_bulk)
+def confirm_bulk_trash(case_ids):
+    count = len(case_ids)
+    st.write(f'Move **{count} referral{"s" if count != 1 else ""}** to Trash? You can put them back from Trash later.')
+    cancel, move = st.columns(2)
+    if cancel.button('Cancel', key='bulk_cancel', width='stretch'):
+        cancel_bulk()
+        st.rerun()
+    if move.button(f'Move {count} to Trash', key='bulk_confirm', type='primary', width='stretch'):
+        cancel_bulk()
+        moved, skipped = 0, []
+        for cid in case_ids:
+            title = store.get(cid)['title']
+            try:
+                if st.session_state.get('dirty_cases', {}).get(cid):
+                    raise ValueError('it has unsaved changes')
+                store.trash_case(cid)
+                clear_case_state(cid)
+                moved += 1
+            except ValueError as exc:
+                skipped.append(f'{title}: {exc}')
+        if st.session_state.get('case_id') in case_ids:
+            st.session_state.case_id = None
+        st.session_state.manage_generation = st.session_state.get('manage_generation', 0) + 1
+        st.session_state.flash = (f'Moved {moved} referral{"s" if moved != 1 else ""} to Trash.'
+                                  + (' Left in place: ' + '; '.join(skipped) if skipped else ''))
+        st.rerun()
+
+
+@st.dialog('Delete for good', on_dismiss=cancel_bulk)
+def confirm_bulk_purge(case_ids):
+    count = len(case_ids)
+    st.write(f'Delete **{count} referral{"s" if count != 1 else ""}** for good? Their documents, saved reviews and history will be erased from this computer.')
+    st.warning('This cannot be undone.')
+    sure = st.checkbox('I understand these referrals cannot be brought back')
+    cancel, erase = st.columns(2)
+    if cancel.button('Cancel', key='bulk_cancel', width='stretch'):
+        cancel_bulk()
+        st.rerun()
+    if erase.button(f'Delete {count} for good', key='bulk_confirm', type='primary', width='stretch', disabled=not sure):
+        cancel_bulk()
+        erased, kept = 0, []
+        for cid in case_ids:
+            try:
+                store.purge_case(cid)
+                erased += 1
+            except ValueError as exc:
+                kept.append(str(exc))
+        st.session_state.pop('last_trashed', None)
+        st.session_state.manage_generation = st.session_state.get('manage_generation', 0) + 1
+        st.session_state.flash = f'Deleted {erased} referral{"s" if erased != 1 else ""} for good.' + (' Kept: ' + '; '.join(kept) if kept else '')
+        st.rerun()
+
+
+def pick_table(rows, key, tick_all):
+    """A scrolling list with one large tick box per referral. Returns the ids ticked."""
+    stamp = key + '_' + str(tick_all) + '_' + str(st.session_state.get('manage_generation', 0)) + '_'
+    chosen = []
+    with st.container(height=min(460, 62 + 46 * len(rows)), key=key + '_list'):
+        for row in rows:
+            label = '**' + safe_text(row['name'] if len(row['name']) <= 60 else row['name'][:57] + '…') + '** · ' + safe_text(row['status']) + ' · ' + row['when']
+            if st.checkbox(label, value=tick_all, key=stamp + row['id']):
+                chosen.append(row['id'])
+    return chosen
+
+
 def attach_documents(case_id=None, disabled=False):
     uploads = st.file_uploader('Choose referral and supporting documents', accept_multiple_files=True,
         type=['pdf', 'png', 'jpg', 'jpeg', 'tif', 'tiff', 'docx', 'txt', 'json'],
@@ -281,6 +456,14 @@ def attach_documents(case_id=None, disabled=False):
     upload_key = str(st.session_state.get('upload_generation', 0)) + signature
     if st.session_state.get('last_upload') == upload_key:
         return
+    if case_id is None and len(uploads) > 1:
+        # Several files at once: ask whether they are one patient's papers or separate referrals.
+        choice = file_several(uploads)
+        if choice is None:
+            return
+        if choice == 'separate':
+            add_separate_referrals(uploads, upload_key)
+            return
     cid = case_id or store.new_case()
     st.session_state.case_id = cid
     changed = False
@@ -438,36 +621,31 @@ with st.sidebar:
                     on_click=change_queue, args=('setup',), width='stretch')
         with queue:
             st.html('<div class="brand-name">Clear <span>Leaf</span></div>')
-            st.html('<h2 class="queue-heading">' + ('Trash' if st.session_state.queue_mode == 'trash' else 'Referral queue') + '</h2>')
+            st.html('<h2 class="queue-heading">' + ('Trash' if st.session_state.queue_mode == 'trash' else 'Referrals') + '</h2>')
             search = st.text_input('Find a referral', label_visibility='collapsed',
                 placeholder='Find a referral', icon=':material/search:', key='queue_search')
+            if st.session_state.queue_mode != 'trash':
+                st.button('Select several', key='nav_manage', icon=':material/checklist:', on_click=change_queue, args=('manage',), width='stretch',
+                          type='primary' if st.session_state.queue_mode == 'manage' else 'secondary', help='Tick several referrals to move to Trash or read again')
             filtered = [c for c in cases if search.casefold() in c['title'].casefold()
                         and (st.session_state.queue_mode != 'reviewed' or
                              (queue_status(c) == 'Reviewed' and c['id'] not in recoverable_cases and not st.session_state.dirty_cases.get(c['id'])))]
             with st.container(key='queue_list'):
                 if st.session_state.queue_mode == 'trash':
-                    st.caption(f'{len(filtered)} recoverable referral{"s" if len(filtered) != 1 else ""}. Restore from the main workspace.')
+                    st.caption(f'{len(filtered)} referral{"s" if len(filtered) != 1 else ""} in Trash. Put back or delete them on the right.')
                 # The queue is grouped by what each referral needs, so it reads as a few short lists.
                 filenames = store.first_filenames()
-                today = datetime.now().astimezone().date()
-                groups = {'To do': [], 'Waiting on the referrer': [], 'Could not be read': [], 'Reviewed': []}
+                groups = {group: [] for group in QUEUE_GROUPS}
                 for entry in ([] if st.session_state.queue_mode == 'trash' else filtered[:50]):
-                    status = 'Unsaved changes' if st.session_state.dirty_cases.get(entry['id']) else 'Recoverable edits' if entry['id'] in recoverable_cases else queue_status(entry)
-                    group = ('Reviewed' if status == 'Reviewed' else 'Waiting on the referrer' if status == 'Waiting on referrer'
-                             else 'Could not be read' if status in ('Processing failed', 'Processing interrupted', 'Not processed', 'Waiting to process') else 'To do')
-                    groups[group].append((entry, status))
+                    name, status, group = describe_entry(entry, filenames, recoverable_cases)
+                    groups[group].append((entry, name, status))
                 for group, entries in groups.items():
                     if not entries: continue
                     # The heading is drawn by the stylesheet on this keyed container. An extra unkeyed
                     # element here makes Streamlit lose the Trash click, so none is added.
                     box = st.container(key='queue_group_' + group.split()[0].lower())
-                    for entry, status in entries:
-                        # A referral with no patient name yet is named by its file; the time tells apart repeats.
-                        name = entry['title']
-                        if name in ('Untitled referral', 'Identity unresolved') and filenames.get(entry['id']):
-                            name = filenames[entry['id']]
-                        when = datetime.fromisoformat(entry['updated']).astimezone()
-                        changed = when.strftime('%I:%M %p').lstrip('0') if when.date() == today else when.strftime('%d %b').lstrip('0')
+                    for entry, name, status in entries:
+                        changed = when_text(entry['updated'])
                         label = '**' + safe_text(name if len(name) <= 34 else name[:31] + '…') + '**  \n' + status + ' · ' + changed
                         with box:
                             st.button(label, key='case_' + entry['id'], on_click=select_case,
@@ -475,9 +653,9 @@ with st.sidebar:
                 if not filtered:
                     st.caption('No matching referrals.' if cases else 'Attach a referral to get started.')
                 if len(filtered) > 50:
-                    st.caption('Showing 50 newest matches. Search to find an older referral.')
+                    st.caption(f'Showing the 50 newest of {len(filtered)}. Search, or use "Select several" to see them all.')
             with st.expander('Local setup and diagnostics', expanded=st.session_state.get('show_setup', False)):
-                st.caption(MODEL_LABEL + (' · thinking enabled' if os.environ.get('REFERRAL_THINKING', '0' if ACTIVE_MODEL == REFINED_MODEL else '1') == '1' else ' · thinking off') + (' · experimental' if ACTIVE_MODEL == REFINED_MODEL else '') + ' · local inference')
+                st.caption(MODEL_LABEL + (' · thinking enabled' if os.environ.get('REFERRAL_THINKING') == '1' else ' · thinking off') + ' · local inference')
                 engine_name = st.radio('How documents are read', ['AI and rules (recommended)', 'Rules only, no AI'],
                     help='"Rules only" is faster and reads labelled forms, but leaves anything written in sentences for you to fill in.')
                 if st.button('Check local setup'):
@@ -492,7 +670,8 @@ if st.session_state.queue_mode == 'setup':
     st.stop()
 
 st.html('<div class="workbench-topbar"><span>Referrals <span class="chevron">/</span> '
-        + escape(case['title'] if case else 'New referral')
+        + escape(case['title'] if case else {'trash': 'Trash', 'manage': 'Select several',
+            'setup': 'Setup'}.get(st.session_state.queue_mode, 'Add a referral'))
         + '</span><span>Offline workspace · Staff review required</span></div>')
 
 with st.container(key='flash_notice'):
@@ -508,26 +687,83 @@ if st.session_state.get('last_trashed'):
         message.success('Moved ' + safe_text(deleted_title) + ' to Trash. Its documents and reviews are retained.')
         undo.button('Undo', on_click=restore_referral, args=(deleted_id,), width='stretch')
 
+if st.session_state.queue_mode == 'manage':
+    st.title('Select several referrals', anchor='workspace-start')
+    st.write('Tick the referrals you want, then choose what to do with them. Nothing changes until you press a button.')
+    names = store.first_filenames()
+    rows = []
+    for entry in cases:
+        name, status, group = describe_entry(entry, names, recoverable_cases)
+        rows.append({'id': entry['id'], 'name': name, 'status': status, 'group': group, 'when': when_text(entry['updated']),
+                     'no_patient': entry['title'] in ('Untitled referral', 'Identity unresolved')})
+    counts = {group: sum(r['group'] == group for r in rows) for group in QUEUE_GROUPS}
+    options = ['All (' + str(len(rows)) + ')'] + [f'{group} ({counts[group]})' for group in QUEUE_GROUPS if counts[group]]
+    if any(r['no_patient'] for r in rows):
+        options.append('No patient name found (' + str(sum(r['no_patient'] for r in rows)) + ')')
+    show = st.radio('Show', options, horizontal=True, key='manage_show')
+    shown = [r for r in rows if show.startswith('All') or show.startswith(r['group'] + ' (') or (show.startswith('No patient') and r['no_patient'])]
+    if search:
+        shown = [r for r in shown if search.casefold() in r['name'].casefold()]
+    if not shown:
+        st.info('No referrals here.')
+    else:
+        tick_all = st.checkbox(f'Tick all {len(shown)} shown', key='manage_tick_all_' + show.split(' (')[0])
+        actions = st.container(key='manage_actions')
+        chosen = pick_table(shown, 'manage_table_' + show.split(' (')[0], tick_all)
+        trash, again, done = actions.columns([1.5, 1.5, 3])
+        if trash.button(f'Move {len(chosen)} to Trash' if chosen else 'Move to Trash', disabled=not chosen, type='primary', width='stretch', icon=':material/delete:'):
+            st.session_state.bulk_pending = ('trash', chosen)
+        if st.session_state.get('bulk_pending', ('',))[0] == 'trash':
+            confirm_bulk_trash(st.session_state.bulk_pending[1])
+        if again.button(f'Read {len(chosen)} again' if chosen else 'Read again', disabled=not chosen, width='stretch', icon=':material/refresh:',
+                        help='Reads the documents again with the current rules and model. Use this for referrals marked "Needs reading again" or "Could not be read".'):
+            run_again(chosen)
+        actions.caption(f'{len(chosen)} ticked.' if chosen else 'Tick at least one referral to use the buttons.')
+    st.button('Done', on_click=change_queue, args=('all',))
+    scroll_to_requested_section()
+    st.stop()
+
 if st.session_state.queue_mode == 'trash':
     st.title('Trash', anchor='workspace-start')
-    st.write('Deleted referrals are kept here until you restore them. Nothing is permanently erased.')
+    st.write('Referrals you delete wait here. Tick the ones you want, then put them back or delete them for good.')
     if not filtered:
         st.info('No matching referrals in Trash.' if search else 'Trash is empty.')
-    for entry in filtered:
-        with st.container(border=True, key='trash_' + entry['id']):
-            title, restore = st.columns([5, 1], vertical_alignment='center')
-            title.markdown('**' + safe_text(entry['title']) + '**')
-            title.caption('Moved to Trash: ' + datetime.fromisoformat(entry['deleted_at']).astimezone().strftime('%b %d, %Y · %I:%M %p'))
-            restore.button('Restore', key='restore_' + entry['id'], on_click=restore_referral,
-                args=(entry['id'],), width='stretch')
+    else:
+        names = store.first_filenames()
+        tick_all = st.checkbox(f'Tick all {len(filtered)}', key='trash_tick_all')
+        actions = st.container(key='trash_actions')
+        chosen = pick_table([{'id': e['id'], 'name': describe_entry(e, names, ())[0], 'status': 'in Trash',
+                              'when': 'deleted ' + when_text(e['deleted_at'])} for e in filtered], 'trash_table', tick_all)
+        put_back, erase, _ = actions.columns([1.3, 1.5, 3])
+        if put_back.button(f'Put back {len(chosen)}' if chosen else 'Put back', disabled=not chosen, width='stretch', icon=':material/undo:'):
+            for cid in chosen:
+                store.restore_case(cid)
+            st.session_state.pop('last_trashed', None)
+            st.session_state.manage_generation = st.session_state.get('manage_generation', 0) + 1
+            st.session_state.flash = f'Put back {len(chosen)} referral{"s" if len(chosen) != 1 else ""}. They are in the list on the left again.'
+            st.rerun()
+        if erase.button(f'Delete {len(chosen)} for good' if chosen else 'Delete for good', disabled=not chosen, width='stretch', icon=':material/delete_forever:'):
+            st.session_state.bulk_pending = ('purge', chosen)
+        if st.session_state.get('bulk_pending', ('',))[0] == 'purge':
+            confirm_bulk_purge(st.session_state.bulk_pending[1])
+        actions.caption(f'{len(chosen)} ticked.' if chosen else 'Tick at least one referral to use the buttons.')
     scroll_to_requested_section()
     st.stop()
 
 if not current:
     with st.container(key='empty_workspace'):
-        st.title('Start with the referral.', anchor='workspace-start')
-        st.write('Attach the referral and supporting notes or reports together. Processing starts automatically.')
+        st.title('Add a referral', anchor='workspace-start')
+        st.write('Choose the referral letter or form, with any notes or reports that came with it. You can choose several referrals at once. Reading starts by itself.')
         attach_documents()
+        if st.session_state.get('just_added'):
+            with st.container(border=True, key='just_added'):
+                st.markdown('**Just added**')
+                names = store.first_filenames()
+                for entry in [c for c in cases if c['id'] in st.session_state.just_added]:
+                    name, status, _ = describe_entry(entry, names, recoverable_cases)
+                    label, opener = st.columns([5, 1], vertical_alignment='center')
+                    label.markdown('**' + safe_text(name) + '**  \n' + status)
+                    opener.button('Open', key='open_added_' + entry['id'], on_click=select_case, args=(entry['id'],), width='stretch')
         with st.expander('Paste referral text or try an example', expanded=True):
             pasted = st.text_area('Referral text', key='pasted')
             buttons = st.columns(2)

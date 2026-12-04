@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 from referral_bot.models import CaseReview, V3_FIELDS, V4_FIELDS, V5_FIELDS, unassessed_fields
-from referral_bot.extraction import Ollama, REFINED_MODEL, baseline
+from referral_bot.extraction import Ollama, MODEL, baseline
 from referral_bot.policy import load_policy, AUTOMATIC_SCREENING, CONDITIONAL_SCREENING
 from referral_bot.rules import intake_summary
 from referral_bot.storage import Store
@@ -136,13 +136,12 @@ def test_schema3_data_retains_v3_assessment_and_only_new_fields_are_unassessed(t
     assert any('needs updating' in w.value for w in app.markdown)
 
 
-def test_extended_prompt_keeps_model_settings_and_historical_contract():
-    from referral_bot.refinement_contract import SYSTEM,SCHEMA
-    client=Ollama(REFINED_MODEL)
+def test_extended_prompt_keeps_model_settings(monkeypatch):
+    monkeypatch.setenv('REFERRAL_PROMPT','long')
+    client=Ollama(MODEL)
     assert all(f in client.system for f in V4_FIELDS)
-    assert client.prompt_version=='extract-refinement-v2-grounded-repair-v5-intake-v2'
+    assert client.prompt_version=='extract-v5-clinical-thinking-grounded-repair-intake-v2'
     assert client.thinking is False and client.num_predict==4096
-    assert not any(f in SYSTEM for f in V4_FIELDS)
 
 
 def test_in_progress_draft_gains_new_fields_without_losing_staff_edits(tmp_path,monkeypatch):

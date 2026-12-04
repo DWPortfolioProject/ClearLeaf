@@ -68,7 +68,3 @@ All paths below are relative to the repository:
 - `work/scope-audit-20261120/package-check-final.json`, `package-stage-final/`: byte-checked nested package resources; existing release folders were not overwritten.
 - `work/scope-audit-20261120/preview-fixtures.json`, `preview-data/`, `withdrawn-browser.jpg`: isolated interface evidence.
 - `work/scope-audit-20261120/promotion/verification.json`: installed fingerprints, listener, preservation and test verification.
-
-## Source-package edition
-
-This file records the development audit and local rollout. Its `work/`, saved-store, backup and screenshot paths are development artifacts and are not published with this source package. The current downloadable source includes [paired scored records](../research/scope-audit-20261120.json), [final regression summary](../research/scope-audit-final-regression.json) and [package verification](../research/source-update-validation.json). Follow [INSTALL.md](../INSTALL.md) to install on another PC.

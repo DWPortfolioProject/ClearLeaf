@@ -182,7 +182,7 @@ def review(facts, documents, existing=(), corrections=None, resolutions=None, po
                 break
         if doc.document_id in mixed_ids:
             safe_ids.discard(doc.document_id)
-            add('mixed_patient_packet', '', f'{doc.filename}: different patient identifiers across pages. Split or replace the packet before using clinical information.')
+            add('mixed_patient_packet', '', f'{doc.filename}: different patient identifiers across pages. If these are separate referrals, delete this one and add the files again as separate referrals.')
     for doc_id, kind in facts.document_types.items():
         if kind == 'referral_request':
             continue
@@ -266,7 +266,7 @@ def review(facts, documents, existing=(), corrections=None, resolutions=None, po
     if supporting_only:
         add('missing_referral_request','',supporting_only_message([d for d in documents if d.status=='complete'],facts))
         if not v.get('patient_name') or not (v.get('patient_dob') or v.get('patient_local_id')):
-            add('provisional_identity_unverified','','A provisional case needs a consistent documented patient name plus birth date or local identifier. Check the supplied sources.')
+            add('provisional_identity_unverified','','The patient could not be confirmed. The documents need to give the same patient name plus a date of birth or record number. Check the documents.')
     # Preserve unknown as unknown; absence is never a negative clinical finding.
     unreadable = any(d.status != 'complete' for d in documents)
     for field in FIELDS:

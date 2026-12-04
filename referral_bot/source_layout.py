@@ -87,10 +87,13 @@ def heading_title(line):
 
 
 REFERRAL_TITLE=re.compile(r'(?:(?:CLINICAL|MEDICAL|GP|GENERAL PRACTITIONER|OUTPATIENT|URGENT|ROUTINE|SPECIALIST|PATIENT|HOSPITAL|EXTERNAL|INTERNAL|NEW|FAX|FAXED|FACSIMILE|ELECTRONIC)\s+){0,2}'
-                          r'(?:REFERRAL(?:\s+(?:REQUEST|LETTER|FORM))?|CONSULTATION REQUEST|REQUEST FOR CONSULTATION)',re.I)
+                          r'(?:E-?REFERRAL|REFERRAL(?:\s+(?:REQUEST|LETTER|FORM))?|CONSULTATION REQUEST|REQUEST FOR CONSULTATION)',re.I)
 # "Referral to Cardiology": the destination must be capitalised, so a sentence is never a title.
 REFERRAL_DESTINATION_TITLE=re.compile(r'(?i:referral\s+(?:to|for))\s+(?:(?:the|of|and|&)\s+|[A-Z][\w&/-]*\s*){1,5}')
 PROSE_WORDS=re.compile(r'\b(?:i|we|you|your|she|he|her|his|their|they|my|our|has|have|had|was|were|is|are|be|been|see|in|from|per|as|with|by|on|at|that|which|will|please|thank|thanks)\b',re.I)
+# A whole line that is one Australian street address: optional unit, street number, street, suburb, state, postcode.
+RE_LINE_ADDRESS=re.compile(r"\s*(?:(?:Unit|Apt|Apartment|Flat|Suite|Level)\s+\w+\s*[,/]?\s*)?\d+[A-Za-z]?(?:\s*[/-]\s*\d+[A-Za-z]?)?\s+[A-Za-z][A-Za-z' .-]+,"
+                           r"\s*[A-Za-z][A-Za-z' -]+,?\s+(?:NSW|VIC|QLD|SA|WA|TAS|ACT|NT)\s+\d{4}\s*")
 REPORT_TITLE=re.compile(r'\b(?:REPORT|PROCEDURE NOTE)\b',re.I)
 
 
@@ -167,8 +170,12 @@ def evidence(doc,page,start,end):
                     quote='\n'.join(page.text.splitlines()[start-1:end]))
 
 
-SIGN_OFF=re.compile(r'(?:Thanks|Thank you|Many thanks|Kind regards|Best regards|Regards|Yours sincerely|Yours faithfully|Sincerely|Cheers)[,.!]?',re.I)
-REQUEST_PHRASE=re.compile(r'\b(?:Could you (?:please )?see|Please see|Thank you for seeing|I am referring|I would be grateful (?:if you could|for your)|for your (?:assessment|opinion|review) (?:and|of|regarding))\b',re.I)
+SIGN_OFF=re.compile(r'(?:Thanks|Thank you|Many thanks|With (?:many )?thanks|(?:With )?(?:kind|best|warm) regards|Regards|Yours sincerely|Yours faithfully|Yours truly|Sincerely|Cheers)[,.!]?',re.I)
+# Words a referrer uses to ask for the patient to be seen. Each needs the asking itself, not just a clinical word.
+REQUEST_PHRASE=re.compile(r'\b(?:Could you (?:please )?(?:see|review|assess)|Please (?:see|review|assess)|Thank you for seeing|I am referring|I would be grateful (?:if you could|for)'
+                          r'|I would appreciate (?:an?|your)|I am requesting|for your (?:assessment|opinion|review) (?:and|of|regarding)'
+                          r'|(?:needs|requires|would benefit from) (?:an? |your |specialist |further |ongoing )?(?:opinion|review|assessment|advice|management|investigation|evaluation)\b|needs to be seen (?:in|by)'
+                          r'|This is a referral (?:to|for)|(?:review|appointment|assessment|opinion) is requested)\b',re.I)
 REPLY_PHRASE=re.compile(r'\bThank you for (?:referring|your referral|the referral)\b',re.I)
 FAMILY_OR_CARER=re.compile(r'\b(?:mother|father|mum|mom|dad|parent|daughter|son|wife|husband|partner|spouse|sister|brother|carer|caregiver|guardian|next of kin|nok)\b',re.I)
 SPECIALTIES={'cardiology','dermatology','gastroenterology','neurology','pulmonology','respiratory','respiratory medicine','endocrinology','orthopedics','orthopaedics',
@@ -214,6 +221,10 @@ def unknown_stacked_label(text, following):
                 and all(word[0].isupper() for word in words) and any(word.casefold() in LABEL_NOUNS for word in words))
 
 
+# A referral says who it is from, what is wanted, and when: two different labels of this kind are two signs.
+REFERRAL_LABEL_FIELDS=('referring_clinician','requested_service','requested_specialty','referral_date','requested_priority')
+
+
 def referral_signs(doc, lookup):
     """Signs, from the contents alone, that a document with no recognised heading is a referral.
 
@@ -225,15 +236,22 @@ def referral_signs(doc, lookup):
         for index,line in enumerate(lines):
             where=(page.number,index+1)
             if REPLY_PHRASE.search(line): return {}
-            if page.number==1 and index<8 and re.search(r'\breferral\b',line,re.I) and (re.match(r'^\s*(?:Subject|Re)\s*:',line,re.I) or len(line.split())<=6):
+            if page.number==1 and index<8 and re.search(r'\be?-?referral\b',line,re.I) and (re.match(r'^\s*(?:Subject|Re)\s*:',line,re.I) or len(line.split())<=6):
                 signs.setdefault('subject',('the word "referral" in its subject or heading line',*where))
             if REQUEST_PHRASE.search(line):
                 signs.setdefault('request',('a request to see the patient ("'+REQUEST_PHRASE.search(line)[0]+'")',*where))
             labelled=re.match(r'^\s*([^:|=]{1,60}?)\s*(?:[:|=]|$)',line)
-            if labelled and line.strip()[:1].isupper() and lookup.get(key(labelled[1])) in ('referring_clinician','requested_service','requested_specialty','referral_date'):
-                signs.setdefault('label',('a referral label ("'+labelled[1].strip()+'")',*where))
+            field=lookup.get(key(labelled[1])) if labelled and line.strip()[:1].isupper() else None
+            if field in REFERRAL_LABEL_FIELDS:
+                signs.setdefault('label:'+field,('a referral label ("'+labelled[1].strip()+'")',*where))
             if SIGN_OFF.fullmatch(line.strip()) and any(re.match(r'^\s*Dr\.?\s+[A-Z]',text) for text in lines[index+1:index+4]):
-                signs.setdefault('signoff',('a doctor\'s sign-off',*where))
+                signs.setdefault('signoff',("a doctor's sign-off",*where))
+            # A letter to another doctor about a named patient: "Dear Dr ..." followed by a "Re:" line.
+            if page.number==1 and re.match(r'^\s*Dear\s+(?:Dr|Doctor|Colleague|Prof|Professor|Sir|Madam)\b',line,re.I) and any(re.match(r'^\s*Re\s*:\s*\S',text,re.I) for text in lines[index+1:index+5]):
+                signs.setdefault('letter',('a letter to a doctor about a named patient',*where))
+            # A fax cover sent by a doctor: "FROM: Dr ..." with a "TO:" line beside it.
+            if page.number==1 and index<12 and re.match(r'^\s*From\s*:\s*Dr\.?\s+[A-Z]',line,re.I) and any(re.match(r'^\s*To\s*:\s*\S',text,re.I) for text in lines[max(0,index-3):index+4]):
+                signs.setdefault('cover',('a cover sheet from a doctor',*where))
     return signs
 
 
@@ -420,6 +438,14 @@ def analyze(doc, legacy, aliases):
                     elif line.strip():details.append({'key':category,'value':line,'evidence':evidence(doc,page,number,number).model_dump()})
                     blocks.append({'page':page.number,'start':number,'end':number,'field':field,'kind':kind,'role':category})
                     index+=1;continue
+                # "RE: Ms Harriet Lindqvist, DOB 23/08/1958" with a bare street address on the very next line:
+                # the address belongs to the patient named in the subject line, not to a letterhead.
+                if (page.number==1 and re_index is not None and index==re_index+1 and not kinds[index] and RE_LINE_ADDRESS.fullmatch(line)
+                        and any(c.field=='patient_name' and c.evidence.page==page.number and c.evidence.line==number-1 for c in candidates)):
+                    candidates.append(Candidate(field='patient_address',value=clean(line),evidence=evidence(doc,page,number,number),source_kind=kind,source_role='patient_identity'))
+                    blocks.append({'page':page.number,'start':number,'end':number,'field':'patient_address','kind':kind,'role':'patient_identity'})
+                    scope='patient_identity'
+                    index+=1;continue
                 signature=next((n for n,t in enumerate(lines) if re.fullmatch(r'Yours (?:sincerely|faithfully),?',t.strip(),re.I)),None)
                 if signature is not None and index>=signature and not kinds[index]:
                     field=None
@@ -475,6 +501,12 @@ def analyze(doc, legacy, aliases):
             if re.search(r'\S\s{3,}\S',line) and len(re.findall(r'[A-Za-z][A-Za-z ]{1,30}:',line))>1 and '|' not in line:
                 # Each short label followed at once by its own value is not ambiguous: read them separately.
                 together=read_packed(line,number,kind)
+                # "DATE: 24 Jun 2026   PAGES: 5" in a fax or cover sheet header: the date the referral was sent.
+                sent=re.match(r'^\s*Date\s*:\s*(\S.*?)\s{2,}(?:(?:No\.?\s+of\s+)?Pages?|Time|Ref(?:erence)?(?:\s+No\.?)?)\s*:',line,re.I)
+                if not together and sent and kind=='referral_request' and scope!='patient_identity' and not any(c.field=='referral_date' for c in candidates):
+                    from .dates import assess_date
+                    if assess_date(sent[1])['status'] in ('resolved','ambiguous'):
+                        together=[Candidate(field='referral_date',value=clean(sent[1]),evidence=evidence(doc,page,number,number),source_kind=kind,source_role='referral_request')]
                 if together:
                     candidates.extend(together)
                     if any(c.field.startswith('patient_') for c in together): scope='patient_identity'
@@ -549,7 +581,7 @@ def analyze(doc, legacy, aliases):
                     together=[Candidate(field='insurance_member_id',value=clean(alone[1]),evidence=evidence(doc,page,number,number),source_kind=kind,source_role='referral_request'),
                               Candidate(field='insurance',value='Medicare',evidence=evidence(doc,page,number,number),source_kind=kind,source_role='referral_request')]
                 # "From: Dr Helena Voss, Stonebridge General Practice": the sender and, after the comma, the practice.
-                sender=re.match(r"^\s*From\s*:\s*((?:Dr|Doctor|Prof|Professor|A/Prof)\.?\s+[A-Z][A-Za-z .'-]+?)\s*(?:,\s*([A-Z][^,\d@]{2,60}?))?\s*$",line) if kind=='referral_request' else None
+                sender=re.match(r"^\s*(?i:From)\s*:\s*((?:Dr|Doctor|Prof|Professor|A/Prof)\.?\s+[A-Z][A-Za-z .'-]+?)\s*(?:,\s*([A-Z][^,\d@]{2,60}?))?\s*$",line) if kind=='referral_request' else None
                 if sender and not together:
                     together=[Candidate(field='referring_clinician',value=clean(sender[1]),evidence=evidence(doc,page,number,number),source_kind=kind,source_role='referral_request')]
                     if sender[2]: together.append(Candidate(field='referring_organization',value=clean(sender[2]),evidence=evidence(doc,page,number,number),source_kind=kind,source_role='referral_request'))

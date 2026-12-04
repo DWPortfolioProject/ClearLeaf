@@ -67,8 +67,8 @@ patient is caught.
 - **The card is cleared first.** Before processing, the app asks the local model
   service to unload other models, and warns when its own model is not fully on the
   graphics card (which makes it several times slower).
-- **The model itself is unchanged**: the same 5.03 GB file, needing the same memory
-  while it is loaded. What changed is how much work it is given.
+- **The model was unchanged by this step.** On 3 December 2026 it was replaced by a
+  fine-tuned Qwen3 1.7B (1.8 GB); see [the model change](MODEL_CHANGE_8B_TO_1.7B.md).
 
 ## What has not been measured
 
@@ -92,14 +92,14 @@ them; the launcher sets the model, its address and the scan reader.
 | `REFERRAL_AI_BLANKS_ONLY` | `1` (on) | AI fills only details the rules left blank. `0` lets the AI add to details the rules already read. |
 | `REFERRAL_FREE_GPU` | `1` (on) | Ask the local model service to unload other models before processing. `0` leaves them loaded. |
 | `REFERRAL_WHOLE_PAGE` | `0` (off) | `1` sends each whole page to the AI instead of only the unread lines. Untested. |
-| `REFERRAL_PROMPT` | not set | `short` uses one short set of AI instructions. Untested. |
-| `REFERRAL_THINKING` | off for the tuned model | `1` or `0` forces the model's thinking step on or off. |
+| `REFERRAL_PROMPT` | `short` | One short set of AI instructions, which the model was trained with. `long` uses the earlier three-layer instructions. |
+| `REFERRAL_THINKING` | off | `1` or `0` forces the model's thinking step on or off. |
 | `REFERRAL_LABEL_FILE` | `referral_bot/labels.json` | Another file of label variations ("DOB", "D.O.B.", "Date of birth"). |
 | `REFERRAL_RESULTS_DIR` | `run-results/` | Where the record of each run is written. |
 | `REFERRAL_DATA_DIR` | `data/` | Where cases and original files are stored. |
 | `REFERRAL_POLICY_PATH` | `clinic_policy.json` | The office checklist file. |
 | `REFERRAL_OCR_ENGINE` | `auto` | Which scan reader to use. |
-| `REFERRAL_MODEL` | `referral-refinement-v2:q4` | The local model name. Set by the launcher. |
+| `REFERRAL_MODEL` | `clearleaf-qwen3-1.7b:q8` | The local model name. |
 | `REFERRAL_OLLAMA_URL` | set by the launcher | Address of the local model service on this PC. |
 
 A new label variation is a one-line addition to `referral_bot/labels.json`; the rules,

@@ -1,0 +1,1454 @@
+{
+ "summary": {
+  "engine": "baseline",
+  "model": null,
+  "thinking": null,
+  "model_digest": null,
+  "prompt_version": null,
+  "documents": 25,
+  "failed_documents": 0,
+  "details": 242,
+  "right": 204,
+  "wrong": 0,
+  "blank": 38,
+  "total_seconds": 0.9,
+  "model_share_on_card": null
+ },
+ "rows": [
+  {
+   "file": "01 Cardiology - Lindqvist - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Harriet Lindqvist",
+     "expected": "Harriet Lindqvist"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1958-08-23",
+     "expected": "1958-08-23"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 156",
+     "expected": "0491 570 156"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "14 Jacaranda Avenue, Leichhardt NSW 2040",
+     "expected": "14 Jacaranda Avenue, Leichhardt NSW 2040"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Priya Raman",
+     "expected": "Dr Priya Raman"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Harbour View Family Practice",
+     "expected": "Harbour View Family Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0141",
+     "expected": "(02) 5550 0141"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Cardiology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-16",
+     "expected": "2026-11-16"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.05
+  },
+  {
+   "file": "02 Dermatology - Bielawski - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Tomasz Bielawski",
+     "expected": "Tomasz Bielawski"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1971-02-05"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 157",
+     "expected": "0491 570 157"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "3/27 Darling Street, Rozelle NSW 2039",
+     "expected": "3/27 Darling Street, Rozelle NSW 2039"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Priya Raman",
+     "expected": "Dr Priya Raman"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Harbour View Family Practice",
+     "expected": "Harbour View Family Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0141",
+     "expected": "(02) 5550 0141"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Dermatology",
+     "expected": "Dermatology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-13",
+     "expected": "2026-11-13"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Urgent",
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "03 Gastroenterology - Zhao - e-referral printout.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Mei Ling Zhao",
+     "expected": "Mei Ling Zhao"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1949-12-30",
+     "expected": "1949-12-30"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 158",
+     "expected": "0491 570 158"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "62 Forest Road, Hurstville NSW 2220",
+     "expected": "62 Forest Road, Hurstville NSW 2220"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Gastroenterology",
+     "expected": "Gastroenterology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-18"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "04 Neurology - Tamati - email-style note.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Aroha Tamati"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1994-03-17"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 159",
+     "expected": "0491 570 159"
+    },
+    "patient_address": {
+     "state": "blank",
+     "shown": null,
+     "expected": "9 Banksia Close, Kingswood NSW 2747"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Neurology",
+     "expected": "Neurology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-12",
+     "expected": "2026-11-12"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "05 Endocrinology - Achebe - fax cover-style form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "ACHEBE, Desmond",
+     "expected": "Desmond Achebe"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1963-07-21",
+     "expected": "1963-07-21"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 110",
+     "expected": "0491 570 110"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "118 Parry Street, Newcastle West NSW 2302",
+     "expected": "118 Parry Street, Newcastle West NSW 2302"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Helena Voss",
+     "expected": "Dr Helena Voss"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Stonebridge General Practice",
+     "expected": "Stonebridge General Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0187",
+     "expected": "(02) 5550 0187"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Endocrinology",
+     "expected": "Endocrinology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-17",
+     "expected": "2026-11-17"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "06 Orthopaedics - Farrugia - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Colleen Farrugia",
+     "expected": "Colleen Farrugia"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1952-10-14",
+     "expected": "1952-10-14"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 313",
+     "expected": "0491 570 313"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "5 Bligh Street, Mayfield NSW 2304",
+     "expected": "5 Bligh Street, Mayfield NSW 2304"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Helena Voss",
+     "expected": "Dr Helena Voss"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Stonebridge General Practice",
+     "expected": "Stonebridge General Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0187",
+     "expected": "(02) 5550 0187"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Orthopaedics",
+     "expected": "Orthopaedics"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-19",
+     "expected": "2026-11-19"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "needs_routing_review",
+   "seconds": 0.04
+  },
+  {
+   "file": "07 Nephrology - Petrakis - e-referral printout.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Graham Petrakis",
+     "expected": "Graham Petrakis"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1947-04-09",
+     "expected": "1947-04-09"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 570 737",
+     "expected": "0491 570 737"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "41 Summer Street, Orange NSW 2800",
+     "expected": "41 Summer Street, Orange NSW 2800"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Samuel Okoro",
+     "expected": "Dr Samuel Okoro"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Wattle Lane Doctors",
+     "expected": "Wattle Lane Doctors"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0119",
+     "expected": "(02) 5550 0119"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Nephrology",
+     "expected": "Nephrology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-11"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "08 Rheumatology - Castellano - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Bronwyn Castellano",
+     "expected": "Bronwyn Castellano"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1985-06-28",
+     "expected": "1985-06-28"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 571 266",
+     "expected": "0491 571 266"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "22 Anson Street, Orange NSW 2800",
+     "expected": "22 Anson Street, Orange NSW 2800"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Samuel Okoro",
+     "expected": "Dr Samuel Okoro"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Wattle Lane Doctors",
+     "expected": "Wattle Lane Doctors"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0119",
+     "expected": "(02) 5550 0119"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Rheumatology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-10",
+     "expected": "2026-11-10"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "09 Urology - Marchetti - fax cover-style form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "MARCHETTI, Vincent",
+     "expected": "Vincent Marchetti"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1956-11-03"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 571 491",
+     "expected": "0491 571 491"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "8 Terralong Street, Kiama NSW 2533",
+     "expected": "8 Terralong Street, Kiama NSW 2533"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Imogen Castle",
+     "expected": "Dr Imogen Castle"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Coastal Bay Health",
+     "expected": "Coastal Bay Health"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0155",
+     "expected": "(02) 5550 0155"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Urology",
+     "expected": "Urology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-14",
+     "expected": "2026-11-14"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Urgent",
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "10 Pulmonology - Doolan - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Kevin Doolan",
+     "expected": "Kevin Doolan"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1950-01-26",
+     "expected": "1950-01-26"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 571 804",
+     "expected": "0491 571 804"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "30 Collins Street, Kiama NSW 2533",
+     "expected": "30 Collins Street, Kiama NSW 2533"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Imogen Castle",
+     "expected": "Dr Imogen Castle"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Coastal Bay Health",
+     "expected": "Coastal Bay Health"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0155",
+     "expected": "(02) 5550 0155"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Respiratory Medicine",
+     "expected": "Respiratory Medicine"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-09"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "needs_routing_review",
+   "seconds": 0.04
+  },
+  {
+   "file": "11 Cardiology - Venkataraman - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Rajesh Venkataraman",
+     "expected": "Rajesh Venkataraman"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1966-09-19",
+     "expected": "1966-09-19"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 572 549",
+     "expected": "0491 572 549"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "17 Short Street, Balmain NSW 2041",
+     "expected": "17 Short Street, Balmain NSW 2041"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Priya Raman",
+     "expected": "Dr Priya Raman"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Harbour View Family Practice",
+     "expected": "Harbour View Family Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0141",
+     "expected": "(02) 5550 0141"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Cardiology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-20",
+     "expected": "2026-11-20"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "12 Gastroenterology - Kowalczyk - e-referral printout.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Sandra Kowalczyk",
+     "expected": "Sandra Kowalczyk"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1960-05-15",
+     "expected": "1960-05-15"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 572 665",
+     "expected": "0491 572 665"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "76 High Street, Penrith NSW 2750",
+     "expected": "76 High Street, Penrith NSW 2750"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Gastroenterology",
+     "expected": "Gastroenterology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-06"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "13 Dermatology - Fitzgerald - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Liam Fitzgerald"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1989-12-02"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 572 983",
+     "expected": "0491 572 983"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "2/14 Queen Street, St Marys NSW 2760",
+     "expected": "2/14 Queen Street, St Marys NSW 2760"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Dermatology",
+     "expected": "Dermatology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-05"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "14 Neurology - Hargreaves - email-style note.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Edward Hargreaves"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 573 770",
+     "expected": "0491 573 770"
+    },
+    "patient_address": {
+     "state": "blank",
+     "shown": null,
+     "expected": "55 Lords Place, Orange NSW 2800"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Samuel Okoro",
+     "expected": "Dr Samuel Okoro"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Wattle Lane Doctors",
+     "expected": "Wattle Lane Doctors"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0119",
+     "expected": "(02) 5550 0119"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Neurology",
+     "expected": "Neurology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-04",
+     "expected": "2026-11-04"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "15 Endocrinology - El-Sayed - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Yasmin El-Sayed",
+     "expected": "Yasmin El-Sayed"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1978-07-22",
+     "expected": "1978-07-22"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 573 087",
+     "expected": "0491 573 087"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "10 Laman Street, Cooks Hill NSW 2300",
+     "expected": "10 Laman Street, Cooks Hill NSW 2300"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Helena Voss",
+     "expected": "Dr Helena Voss"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Stonebridge General Practice",
+     "expected": "Stonebridge General Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0187",
+     "expected": "(02) 5550 0187"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Endocrinology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-03",
+     "expected": "2026-11-03"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "16 Urology - Oyelaran - fax cover-style form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "OYELARAN, Margaret",
+     "expected": "Margaret Oyelaran"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1939-02-18",
+     "expected": "1939-02-18"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 574 118",
+     "expected": "0491 574 118"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "Unit 6, 19 Manning Street, Kiama NSW 2533",
+     "expected": "Unit 6, 19 Manning Street, Kiama NSW 2533"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Imogen Castle",
+     "expected": "Dr Imogen Castle"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Coastal Bay Health",
+     "expected": "Coastal Bay Health"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0155",
+     "expected": "(02) 5550 0155"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Urology",
+     "expected": "Urology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-02"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "17 Rheumatology - MacAllister - e-referral printout.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Hamish MacAllister",
+     "expected": "Hamish MacAllister"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1969-10-27",
+     "expected": "1969-10-27"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 575 254",
+     "expected": "0491 575 254"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "33 Byng Street, Orange NSW 2800",
+     "expected": "33 Byng Street, Orange NSW 2800"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Samuel Okoro",
+     "expected": "Dr Samuel Okoro"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Wattle Lane Doctors",
+     "expected": "Wattle Lane Doctors"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Rheumatology",
+     "expected": "Rheumatology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-17"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "needs_manual_review",
+   "seconds": 0.04
+  },
+  {
+   "file": "18 Ophthalmology - Nkemelu - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Dorothy Nkemelu",
+     "expected": "Dorothy Nkemelu"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1941-06-11"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 575 789",
+     "expected": "0491 575 789"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "4 Railway Parade, Penrith NSW 2750",
+     "expected": "4 Railway Parade, Penrith NSW 2750"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Ophthalmology",
+     "expected": "Ophthalmology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-13",
+     "expected": "2026-11-13"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "needs_routing_review",
+   "seconds": 0.04
+  },
+  {
+   "file": "19 Orthopedics - Faleolo - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Ioane Faleolo",
+     "expected": "Ioane Faleolo"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1982-03-08"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 576 398",
+     "expected": "0491 576 398"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "27 Beaumont Street, Hamilton NSW 2303",
+     "expected": "27 Beaumont Street, Hamilton NSW 2303"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Helena Voss",
+     "expected": "Dr Helena Voss"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Stonebridge General Practice",
+     "expected": "Stonebridge General Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0187",
+     "expected": "(02) 5550 0187"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Orthopedics"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-12",
+     "expected": "2026-11-12"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "20 Cardiology - Abernethy - email-style note.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Charlotte Abernethy"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2003-11-24"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 576 801",
+     "expected": "0491 576 801"
+    },
+    "patient_address": {
+     "state": "blank",
+     "shown": null,
+     "expected": "81 Mann Street, Kiama NSW 2533"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Imogen Castle",
+     "expected": "Dr Imogen Castle"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Coastal Bay Health",
+     "expected": "Coastal Bay Health"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0155",
+     "expected": "(02) 5550 0155"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Cardiology",
+     "expected": "Cardiology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-19",
+     "expected": "2026-11-19"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  },
+  {
+   "file": "21 Nephrology - Hosseini - e-referral printout.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Nasrin Hosseini",
+     "expected": "Nasrin Hosseini"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1975-01-30",
+     "expected": "1975-01-30"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 577 426",
+     "expected": "0491 577 426"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "15 Church Street, Parramatta NSW 2150",
+     "expected": "15 Church Street, Parramatta NSW 2150"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Nephrology",
+     "expected": "Nephrology"
+    },
+    "referral_date": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2026-11-16"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "22 Gastroenterology - Halvorsen - fax cover-style form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "HALVORSEN, Bruce",
+     "expected": "Bruce Halvorsen"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1955-09-29",
+     "expected": "1955-09-29"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 577 644",
+     "expected": "0491 577 644"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "92 Lawson Street, Hamilton NSW 2303",
+     "expected": "92 Lawson Street, Hamilton NSW 2303"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Helena Voss",
+     "expected": "Dr Helena Voss"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Stonebridge General Practice",
+     "expected": "Stonebridge General Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0187",
+     "expected": "(02) 5550 0187"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Gastroenterology",
+     "expected": "Gastroenterology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-18",
+     "expected": "2026-11-18"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Urgent",
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "request_clearer_or_complete_document",
+   "seconds": 0.04
+  },
+  {
+   "file": "23 Neurology - Nguyen-Baxter - letter.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Callum Nguyen-Baxter",
+     "expected": "Callum Nguyen-Baxter"
+    },
+    "patient_dob": {
+     "state": "right",
+     "shown": "1998-04-13",
+     "expected": "1998-04-13"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 578 957",
+     "expected": "0491 578 957"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "6 Evans Street, Rozelle NSW 2039",
+     "expected": "6 Evans Street, Rozelle NSW 2039"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Priya Raman",
+     "expected": "Dr Priya Raman"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Harbour View Family Practice",
+     "expected": "Harbour View Family Practice"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0141",
+     "expected": "(02) 5550 0141"
+    },
+    "requested_specialty": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Neurology"
+    },
+    "requested_priority": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Urgent"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "24 Pulmonology - Scarpelli - sectioned form.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "right",
+     "shown": "Anthony Scarpelli",
+     "expected": "Anthony Scarpelli"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "1964-12-07"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 578 148",
+     "expected": "0491 578 148"
+    },
+    "patient_address": {
+     "state": "right",
+     "shown": "50 Macquarie Street, Parramatta NSW 2150",
+     "expected": "50 Macquarie Street, Parramatta NSW 2150"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Marcus Feld",
+     "expected": "Dr Marcus Feld"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Riverglen Medical Centre",
+     "expected": "Riverglen Medical Centre"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0163",
+     "expected": "(02) 5550 0163"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Pulmonology",
+     "expected": "Pulmonology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-11",
+     "expected": "2026-11-11"
+    },
+    "requested_priority": {
+     "state": "right",
+     "shown": "Routine",
+     "expected": "Routine"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.04
+  },
+  {
+   "file": "25 Dermatology - Eisenberg - email-style note.txt",
+   "error": null,
+   "fields": {
+    "patient_name": {
+     "state": "blank",
+     "shown": null,
+     "expected": "Ruth Eisenberg"
+    },
+    "patient_dob": {
+     "state": "blank",
+     "shown": null,
+     "expected": "2019-05-20"
+    },
+    "patient_phone": {
+     "state": "right",
+     "shown": "0491 578 888",
+     "expected": "0491 578 888"
+    },
+    "patient_address": {
+     "state": "blank",
+     "shown": null,
+     "expected": "12 Sale Street, Orange NSW 2800"
+    },
+    "referring_clinician": {
+     "state": "right",
+     "shown": "Dr Samuel Okoro",
+     "expected": "Dr Samuel Okoro"
+    },
+    "referring_organization": {
+     "state": "right",
+     "shown": "Wattle Lane Doctors",
+     "expected": "Wattle Lane Doctors"
+    },
+    "referrer_phone": {
+     "state": "right",
+     "shown": "(02) 5550 0119",
+     "expected": "(02) 5550 0119"
+    },
+    "requested_specialty": {
+     "state": "right",
+     "shown": "Dermatology",
+     "expected": "Dermatology"
+    },
+    "referral_date": {
+     "state": "right",
+     "shown": "2026-11-20",
+     "expected": "2026-11-20"
+    }
+   },
+   "type": "referral_request",
+   "status": "draft_missing_information_request",
+   "seconds": 0.03
+  }
+ ]
+}

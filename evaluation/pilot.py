@@ -4,7 +4,7 @@ from pathlib import Path
 import psutil
 from PIL import Image
 from referral_bot.documents import read_document,tesseract_path
-from referral_bot.extraction import Ollama,baseline,reconcile,comparison,validate_evidence
+from referral_bot.extraction import MODEL,Ollama,baseline,reconcile,comparison,validate_evidence
 from referral_bot.models import FIELDS,SCHEMA_VERSION
 from referral_bot.rules import review,load_policy
 from referral_bot.ocr import recognize
@@ -74,7 +74,7 @@ def checkpoint(path,report):
     temp=path.with_suffix('.tmp');temp.write_text(json.dumps(report,indent=2,ensure_ascii=False));temp.replace(path)
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--dataset',type=Path,default=ROOT/'evaluation/expanded-v2');p.add_argument('--mode',choices=['baseline','models','ocr'],default='baseline');p.add_argument('--split',choices=['development','validation','test'],default='validation');p.add_argument('--limit',type=int);p.add_argument('--output',type=Path,required=True);p.add_argument('--ocr-engine',choices=['tesseract','rapidocr'],default='tesseract');p.add_argument('--models', nargs='+', choices=['qwen3:8b','medgemma1.5:4b'],default=['qwen3:8b','medgemma1.5:4b']);p.add_argument('--with-model',action='store_true',help='Run Qwen thinking on OCR text; otherwise screen with deterministic extraction.');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('--dataset',type=Path,default=ROOT/'evaluation/expanded-v2');p.add_argument('--mode',choices=['baseline','models','ocr'],default='baseline');p.add_argument('--split',choices=['development','validation','test'],default='validation');p.add_argument('--limit',type=int);p.add_argument('--output',type=Path,required=True);p.add_argument('--ocr-engine',choices=['tesseract','rapidocr'],default='tesseract');p.add_argument('--models', nargs='+', choices=[MODEL,'medgemma1.5:4b'],default=[MODEL,'medgemma1.5:4b']);p.add_argument('--with-model',action='store_true',help='Run the app model on OCR text; otherwise screen with deterministic extraction.');a=p.parse_args()
     if a.split=='test':
         review_path=a.dataset/'manual-review.json'
         if not review_path.is_file():raise SystemExit('Final test blocked: inspect all 100 final-test cases and supply manual-review.json.')
@@ -83,7 +83,7 @@ def main():
     cases=[c for c in rows(a.dataset/'referrals.jsonl') if c['split']==a.split]
     if a.limit and a.mode!='ocr':cases=cases[:a.limit]
     keys={k['case_id']:k for k in rows(a.dataset/'answer_keys/expected.jsonl')}
-    report={'mode':a.mode,'split':a.split,'fingerprint':fingerprint(),'schema':SCHEMA_VERSION,'dataset_manifest_sha256':hashlib.sha256((a.dataset/'SHA256SUMS.json').read_bytes()).hexdigest(),'cpu_only':True,'host_ram_gb':psutil.virtual_memory().total/1024**3,'host_cpu':__import__('platform').processor(),'results':[],'complete':False,'settings':{'num_ctx':8192,'num_predict':4096,'timeout_seconds':300},'ocr_downstream':'qwen3:8b thinking' if a.with_model else 'deterministic screening only', 'pilot_gate':'OPEN — staff study and reference 16GB PC still required'}
+    report={'mode':a.mode,'split':a.split,'fingerprint':fingerprint(),'schema':SCHEMA_VERSION,'dataset_manifest_sha256':hashlib.sha256((a.dataset/'SHA256SUMS.json').read_bytes()).hexdigest(),'cpu_only':True,'host_ram_gb':psutil.virtual_memory().total/1024**3,'host_cpu':__import__('platform').processor(),'results':[],'complete':False,'settings':{'num_ctx':8192,'num_predict':4096,'timeout_seconds':300},'ocr_downstream':MODEL if a.with_model else 'deterministic screening only', 'pilot_gate':'OPEN — staff study and reference 16GB PC still required'}
     if a.mode=='ocr':
         scans=[v for v in rows(a.dataset/'renderings.jsonl') if v['split']==a.split]
         if a.limit:scans=scans[:a.limit]
@@ -118,11 +118,11 @@ def main():
     else:
         models=['baseline'] if a.mode=='baseline' else a.models
         for model in models:
-            client=None if model=='baseline' else Ollama(model,thinking=model=='qwen3:8b',cpu=True)
+            client=None if model=='baseline' else Ollama(model,thinking=False,cpu=True)
             if client:
                 client.unload();client.check();show=client.show();report.setdefault('models',{})[model]={'digest':client.digest,'capabilities':show.get('capabilities'),'provenance':'local Ollama package; upstream model equivalence not independently verified','details':show.get('details')}
             for index,c in enumerate(cases):
-                start=time.perf_counter();row={'model':model,'case_id':c['case_id'],'thinking':model=='qwen3:8b','cold_start':index==0}
+                start=time.perf_counter();row={'model':model,'case_id':c['case_id'],'thinking':False,'cold_start':index==0}
                 try:
                     with Memory() as memory:
                         docs=[read_document(Path(d['path']).name,d['text'].encode(),d['document_id']) for d in c['documents']]

@@ -1,6 +1,18 @@
 # ClearLeaf changelog
 
+## 2026-12-03
+
+### Model changed from tuned Qwen3 8B to tuned Qwen3 1.7B
+
+- The app's default model is now `clearleaf-qwen3-1.7b:q8` (1.8 GB, was 5.0 GB), with thinking off and the short prompt as defaults.
+- Rules plus the tuned 1.7B score 221 of 242 details right and 0 wrong on the 25 text test referrals. The 8B was not scored on this test.
+- New rule: a street address directly under a letter's "RE:" line is the patient's address.
+- Removed the 8B training, comparison, hardware-benchmark and release code, its tests, write-ups, run records, packaged release and published copies.
+- Details: [model change](MODEL_CHANGE_8B_TO_1.7B.md).
+
 ## 2026-12-02
+
+Test counts in the 23 November and 2 December entries (545 and 565) were run from the prepared GitHub source folder; this working folder's own suite passed 549 tests on 2 December.
 
 ### Documentation: rules first, lighter on the AI
 
@@ -49,7 +61,6 @@ Plain-language list: [improvements, 23 November 2026](IMPROVEMENTS_20261123.md).
 - Updated README, installation/workbench guidance, model card, validation notes, changelog and source checksums. Kept earlier metrics as historical results and included current scored summaries without referral storage or raw deployment backups.
 - **407 Python tests passed**, with no skips, after configuring the existing Tesseract prerequisite. The earlier missing-prerequisite attempt was retained. Installation/baseline checks and mocked Windows prerequisite tests passed; no clean-PC install or new accuracy benchmark was claimed.
 - Backed up the previous source and refreshed the source ZIP. This updates the prepared local source package; no GitHub commit or push was performed. The running app, saved cases and office policy were not changed by this synchronization.
-- Independently double-checked the prepared source against the current app, then reran the full suite from a fresh ZIP extraction: **407 passed**, no failures or skips. Verified installation/bundle/OCR loading and setup/launcher syntax. Removed one unused legacy icon, refreshed the manifest and ZIP, and recorded the [complete checklist](GITHUB_DOUBLE_CHECK_20261121.md).
 
 ## 2026-11-20
 
@@ -91,7 +102,7 @@ Rollout evidence and rollback backups: `work/recall-repair-v2-20261120/requested
 - Added source-linked deterministic summaries, correction provenance, processing coverage checks and required-omissions-only information requests. Bundle, policy and review-code fingerprints invalidate stale assessments and confirmations while preserving historical reviews.
 - Enabled bundled AI guidance by default at the user's request. The initial bundle comparison did **not** pass its precision gate; enabling it was not presented as evidence that the gate passed. Later repaired intake-v2 pipelines underwent separate validation and rollout.
 
-Details: [intake bundle implementation and initial comparison](INTAKE_BUNDLE.md).
+The write-up of that comparison was removed with the 8B model on 3 December 2026.
 
 ### Installed: document parsing, dates, identity and OCR safeguards
 
@@ -105,7 +116,7 @@ Details: [intake bundle implementation and initial comparison](INTAKE_BUNDLE.md)
 - Preserved original-image coordinates, OCR readings, source navigation and correction provenance. Added controlled word-spacing recovery when independent readings contain the same characters, plus recognition of joined report headings without rewriting source evidence.
 - Validated successive isolated repairs and promoted verified stages to the normal local app. Reprocessed only the specifically selected failed cases during their respective rollouts, retaining prior failures/results, originals, corrections and event history. Other saved records and office policy were checked for preservation at each rollout.
 
-Details: [default pipeline and staged validation](DEFAULT_PIPELINE_20261120.md), [OCR repair and retest](../research/ocr-retest-20261120.md).
+Details: [default pipeline and staged validation](DEFAULT_PIPELINE_20261120.md), [OCR repair and retest](../work/ocr-fix-20261120/RETEST.md).
 
 ### Installed: longer-report processing and extraction reliability
 
@@ -144,7 +155,7 @@ Details: [workspace improvements and verification](WORKSPACE_IMPROVEMENTS_202611
 - Found a major classification blind spot: explicit referral/clinic-note headings with trailing disclaimers were treated as unclassified, withholding documented referral-role fields. Scans also exposed neighboring OCR noise appended to clinical values.
 - Scored the original 40 fields; the other 30 lacked independent reference answers in this corpus. No default settings, application code or saved reviews were changed by this test.
 
-Evidence: [original random-test report](../research/random-25-current-20261120.md).
+Evidence: [original random-test report](../work/random-25-current-20261120/REPORT.md).
 
 ### Initially candidate only: recall repair and fresh validation
 
@@ -165,7 +176,7 @@ The fresh candidate accepted 809 correct values, no incorrect values and missed 
 - Internal-browser checks verified source/keyboard navigation, original images, partial-case status, model-free date-order reassessment and narrow reflow. **Native 200% zoom remains unverified** because the internal browser's zoom shortcuts had no effect; equivalent half-width reflow was not represented as native zoom.
 - **Not promoted at initial validation:** fresh recall fell below the agreed 95% gate, and native zoom verification remained incomplete. The default runtime and saved database were verified unchanged. The implementation, five-file patch and source archive remain reviewable in the isolated candidate.
 
-Evidence: [final recall-repair report](../research/recall-repair-v2-20261120.md), [acceptance results](../research/recall-repair-v2-acceptance.json), [reviewable patch](../research/recall-repair-v2.patch).
+Evidence: [final recall-repair report](../work/recall-repair-v2-20261120/REPORT.md), [acceptance results](../work/recall-repair-v2-20261120/acceptance.json), [reviewable patch](../work/recall-repair-v2-20261120/repair.patch).
 
 ### Boundaries and interpretation
 

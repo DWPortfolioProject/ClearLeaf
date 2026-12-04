@@ -12,17 +12,18 @@
   Orientation (`osd`) data is recommended; the app has a right-angle fallback.
   The default Program Files location and PATH are detected. For another location,
   set `TESSERACT_CMD` to the executable before setup and launch.
-- Plan for **20 GB free disk space**, plus documents/backups. The model download
-  is 5,027,783,680 bytes, about 5.03 GB. It is stored directly in the project's
+- Plan for **10 GB free disk space**, plus documents/backups. The model download
+  is 1,834,426,208 bytes, about 1.83 GB. It is stored directly in the project's
   Ollama model store, without retaining an extra downloaded model copy.
-- **16 GB RAM is a planning estimate; this amount has not been validated.** A GPU
-  is optional; recorded GPU experiments used an RTX 4070 Laptop GPU with 8 GB VRAM.
-  CPU-only processing speed and minimum CPU requirements have not been measured.
-  The app reads with written rules first, which need no GPU; "Rules only, no AI"
-  (Local setup and diagnostics) processes referrals without the model. See
-  [rules first, AI second](docs/RULES_FIRST_20261202.md).
+- **10 GB disk and 16 GB RAM are planning estimates; neither has been validated.**
+  A graphics card is optional; the model fits fully on an RTX 4070 Laptop GPU with
+  8 GB VRAM (measured). CPU-only processing speed and minimum CPU requirements
+  have not been measured.
 - Internet for package installation and the finished-model download. There is no
   paid model API or training requirement.
+
+Setup does all of the steps below for you. You only need to install the three
+tools yourself if Windows Package Manager is not available.
 
 ## Download and install
 
@@ -40,16 +41,16 @@
    Existing working tools are reused. No generic Qwen model is pulled.
    Setup then verifies the source files, creates `.venv`, installs pinned app dependencies from PyPI,
    installs the checksum-pinned OCR assets, and checks imports, OCR loading,
-   intake guidance and a fictional baseline example.
+   intake guidance and a fictional rules-only example.
 3. Setup downloads the finished model from
-   [TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4](https://huggingface.co/TimeSeriesDave/ClearLeaf-Qwen3-8B-Q4),
-   file `ClearLeaf-Qwen3-8B-Q4_K_M.gguf` at the verified repository revision
+   [TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF](https://huggingface.co/TimeSeriesDave/clearleaf-qwen3-1.7b-referral-GGUF),
+   file `clearleaf-1.7b-Q8_0.gguf` at the verified repository revision
    pinned in `model-lock.json`. Progress is printed during the transfer.
    The downloader resumes a partial transfer when supported by the server.
 4. It verifies the exact file size and SHA-256:
-   `8b004a8e3ac4f27d3ddb27a7682ef4c1c742d54848b4b3164f73bd66e8551cde`.
-   Only verified bytes are installed. The original tested template, settings and
-   model tag `referral-refinement-v2:q4` are preserved.
+   `fae5c9860d7e20c2493b8647e978c46b84f6640e2c0e10a08a553572c2aac0bf`.
+   Only verified bytes are installed. The tested template, settings and
+   model tag `clearleaf-qwen3-1.7b:q8` are installed with it.
 
 The completed Clear Leaf model is configured automatically. Setup does not
 start or stop your ordinary Ollama service.
@@ -81,21 +82,19 @@ isolated Ollama service on `127.0.0.1:11435` and launches Streamlit at
 service on 11435 can be reused only if its model digest matches exactly.
 
 Upload `examples/quickstart/referral.txt`. It intentionally lacks most details, so
-missing-information checks are expected. The model should be **Revised QLoRA Qwen3
-8B**, with thinking off. Verify all results against the displayed source evidence.
-The app uses a 4,096-token output allowance, smaller source sections and bounded
-automatic splitting. Exhausted recovery or incomplete coverage still fails
-explicitly. Use fictional documents.
+missing-information checks are expected. Under *Local setup and diagnostics* the
+model should be **Clear Leaf Qwen3 1.7B (tuned)**, with thinking off. Verify all
+results against the displayed source evidence. Use fictional documents.
+
+To add several files at once, the app asks whether they are for one patient or
+for different patients before it reads anything. See
+[docs/WORKBENCH.md](docs/WORKBENCH.md).
 
 Scanned PDFs/images use the included, checksum-pinned RapidOCR assets with
 independent Tesseract checks. Setup copies these assets into `vendor/rapidocr`;
 the launcher selects automatic OCR and enables intake-v2 guidance. Printed English
 is the documented input scope. Keep the launch terminal open. Press Ctrl+C to stop
 it; the launcher stops only the model service it started.
-
-Existing saved reviews stay readable. Explicitly reprocess their originals before
-saving a current assessment; changing date order cannot refresh old extraction.
-Back up existing `data` and office policy before replacing an installed version.
 
 ## Retry and recovery
 
@@ -104,8 +103,8 @@ Back up existing `data` and office policy before replacing an installed version.
   See VALIDATION.md for the verified download details.
 - **Interrupted transfer:** run setup again. The `.partial` file is retained for
   resume. A server that does not support resume restarts the transfer safely.
-- **Checksum mismatch:** setup stops. Move the named partial file aside and retry
-  from the published source. Do not bypass the check.
+- **Checksum mismatch:** setup deletes the bad download and stops. Run setup again
+  to download a fresh copy. Do not bypass the check.
 - **OCR missing:** install Tesseract and its English data, or set `TESSERACT_CMD`.
 - **OCR assets missing or damaged:** rerun setup, or run
   `.venv\Scripts\python.exe -B scripts/install_ocr.py` from an intact source copy.
@@ -123,7 +122,7 @@ Back up existing `data` and office policy before replacing an installed version.
 
 ## Developer checks
 
-Run `.venv\Scripts\python.exe -m pytest -q` for the focused synthetic tests.
+Run `.venv\Scripts\python.exe -m pytest -q` for the synthetic tests.
 Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/test_prerequisites.ps1`
 for the prerequisite install/check tests (installations are mocked).
 These do not establish clinical accuracy.

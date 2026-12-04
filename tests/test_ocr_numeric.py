@@ -22,6 +22,8 @@ def test_independent_word_spacing_never_changes_characters_or_numeric_boundaries
 
 
 def test_known_spacing_failure_retains_both_pixel_readings(monkeypatch):
+    if not (Path(__file__).resolve().parents[1]/'vendor/rapidocr/models.json').is_file():
+        pytest.skip('Bundled RapidOCR assets unavailable')
     monkeypatch.setenv('REFERRAL_OCR_ENGINE','auto')
     fixture=Path(__file__).parent/'fixtures/ocr/word-spacing.pdf'
     doc=read_document('word-spacing.pdf',fixture.read_bytes(),'spacing')

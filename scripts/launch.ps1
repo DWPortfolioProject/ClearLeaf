@@ -9,7 +9,7 @@ if (-not (Test-Path -LiteralPath $ollamaExecutable)) { throw 'Install Ollama for
 $env:OLLAMA_NO_CLOUD = '1'
 $env:OLLAMA_HOST = '127.0.0.1:11435'
 $env:REFERRAL_OLLAMA_URL = 'http://127.0.0.1:11435'
-$env:REFERRAL_MODEL = 'referral-refinement-v2:q4'
+$env:REFERRAL_MODEL = (Get-Content model-lock.json -Raw | ConvertFrom-Json).model_tag
 $env:OLLAMA_MODELS = (Resolve-Path 'vendor\models').Path
 $env:OLLAMA_MAX_LOADED_MODELS = '1'
 $env:OLLAMA_NUM_PARALLEL = '1'

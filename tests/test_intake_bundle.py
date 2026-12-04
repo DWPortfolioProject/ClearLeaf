@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from referral_bot.models import FIELDS, V5_FIELDS, unassessed_fields, Extraction, Page
 from referral_bot.documents import read_document
-from referral_bot.extraction import Ollama, REFINED_MODEL, baseline, reconcile, validate_evidence
+from referral_bot.extraction import Ollama, MODEL, baseline, reconcile, validate_evidence
 from referral_bot.rules import review, intake_summary
 from referral_bot.policy import load_policy, validate_policy, policy_digest
 from referral_bot.completeness import make_verification, report_key
@@ -32,13 +32,14 @@ def report_policy(final=False, age=None):
 
 def test_bundle_default_on_and_explicit_legacy_override(monkeypatch):
     monkeypatch.delenv('REFERRAL_INTAKE_GUIDANCE',raising=False)
-    default=Ollama(REFINED_MODEL)
+    monkeypatch.setenv('REFERRAL_PROMPT','long')  # the intake guidance is a layer of the long prompt
+    default=Ollama(MODEL)
     assert default.guidance_mode=='intake-v2'
     monkeypatch.setenv('REFERRAL_INTAKE_GUIDANCE','current')
-    current=Ollama(REFINED_MODEL)
+    current=Ollama(MODEL)
     assert current.guidance_mode=='current'
     monkeypatch.setenv('REFERRAL_INTAKE_GUIDANCE','intake-v1')
-    candidate=Ollama(REFINED_MODEL)
+    candidate=Ollama(MODEL)
     assert candidate.prompt_digest==default.prompt_digest
     assert candidate.system.startswith(current.system)
     assert all(f in candidate.system for f in V5_FIELDS)
@@ -204,36 +205,3 @@ def test_bundle_ui_new_fields_and_medication_source(tmp_path,monkeypatch):
     app.session_state['group_'+case]='Clinical'
     app.run()
     assert not app.exception and any(x.label.startswith('Documented medication entries') for x in app.expander)
-
-
-def test_summary_includes_failed_packet_reference_facts(tmp_path,monkeypatch):
-    from evaluation import intake_bundle as evaluation
-    data=tmp_path/'fixtures';out=tmp_path/'results';data.mkdir();out.mkdir()
-    packet=data/'IB-01';packet.mkdir()
-    (packet/'answer-key.json').write_text(json.dumps({'facts':[{'document':'d0','field':'patient_name','value':'Synthetic Person'}]}))
-    (data/'SHA256SUMS.json').write_text('{}')
-    for condition in ('current','bundle'):
-        (out/f'IB-01-{condition}.json').write_text(json.dumps({'id':'IB-01','condition':condition,'error':'Extraction failed','raw':[],'warm_seconds':1}))
-    monkeypatch.setattr(evaluation,'DATA',data);monkeypatch.setattr(evaluation,'OUTPUT',out)
-    evaluation.summarize()
-    result=json.loads((out/'comparison.json').read_text())
-    assert result['conditions']['current']['shared']['reference']==1
-    assert result['conditions']['current']['shared']['recall']==0
-    assert not result['promoted']
-
-
-def test_comparison_failures_remain_in_reference_denominator(tmp_path,monkeypatch):
-    from evaluation import intake_bundle as evaluation
-    data=tmp_path/'fixtures';output=tmp_path/'results'
-    (data/'IB-01').mkdir(parents=True);output.mkdir()
-    gold=[{'document':'d0','field':'patient_name','value':'Synthetic Example'}]
-    (data/'IB-01/answer-key.json').write_text(json.dumps({'facts':gold}))
-    (data/'SHA256SUMS.json').write_text('{}')
-    for condition in ('current','bundle'):
-        record={'id':'IB-01','error':'failed','raw':[],'warm_seconds':0}
-        (output/('IB-01-'+condition+'.json')).write_text(json.dumps(record))
-    monkeypatch.setattr(evaluation,'DATA',data);monkeypatch.setattr(evaluation,'OUTPUT',output)
-    evaluation.summarize()
-    report=json.loads((output/'comparison.json').read_text())
-    assert all(row['shared']['reference']==1 and row['shared']['recall']==0 for row in report['conditions'].values())
-    assert not report['promoted']

@@ -4,7 +4,7 @@
 web
 
 ## Stack
-User-approved: Streamlit, Python, Ollama 8B, Pydantic, Tesseract, Pillow, pypdf, pypdfium2, python-docx, SQLite.
+User-approved: Streamlit, Python, Ollama (fine-tuned Qwen3 1.7B), Pydantic, Tesseract, Pillow, pypdf, pypdfium2, python-docx, SQLite.
 
 ## Users and purpose
 A medical assistant reviewing synthetic referral intake on one Windows PC. Portfolio demonstration of affordable offline extraction, evidence, administrative checks, and editable drafts.

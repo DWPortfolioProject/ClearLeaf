@@ -1,0 +1,99 @@
+Qwen3 1.7B: untuned baseline, LoRA fine-tune, retest. 3 December 2026
+=====================================================================
+
+What was run
+  The 25 fictional text referrals in "Synthetic Referrals\08 - New test referrals (text)", processed
+  through the app's own pipeline (rules first, model for the lines the rules could not read) and
+  compared with ANSWER KEY.json on the same 10 details per referral as the earlier rule checks
+  (242 details). Scored by scripts\score_text_referrals.py. Thinking off for every model run.
+
+Results (ranges are 95% Wilson intervals)
+
+                                   Right  Wrong  Blank  Accuracy               Precision  Seconds  Download
+  Rules only                         198      0     44  81.8% (76.5 to 86.2)   100.0%        1      none
+  Untuned qwen3:1.7b, long prompt    210      1     31  86.8% (81.9 to 90.5)    99.5%     1496      1.4 GB
+  Untuned qwen3:1.7b, short prompt   206      2     34  85.1% (80.1 to 89.1)    99.0%       37      1.4 GB
+  Tuned, 8-bit (clearleaf...:q8)     215      0     27  88.8% (84.3 to 92.2)   100.0%       38      1.8 GB
+  Tuned, 4-bit (clearleaf...:q4)     214      1     27  88.4% (83.8 to 91.9)    99.5%       23      1.1 GB
+
+  Accuracy = right of all 242. Precision = right of the values shown. The long-prompt time was
+  inflated by another job using the graphics card for part of the run. The 8-bit time includes
+  loading the model, so the two tuned times are not a speed comparison.
+
+Paired comparison on the same 242 details (exact McNemar test, two-sided)
+  Tuned 8-bit against untuned short prompt:   10 gained, 1 lost,  p = 0.012
+  Tuned 4-bit against untuned short prompt:   10 gained, 2 lost,  p = 0.039
+  Tuned 8-bit against rules only:             17 gained, 0 lost,  p = 0.00002
+  Tuned 8-bit against untuned long prompt:    13 gained, 8 lost,  p = 0.38  (could be chance)
+
+What training changed
+  - Wrong values went from 2 to 0 (8-bit).
+  - Details the rules had right but the model run turned blank went from 4 (9 with the long
+    prompt) to 0. These were mostly patient names: the untuned model reported a second, different
+    name, which the app treats as a conflict.
+  - Requested priority: 15 right before, 20 of 20 after. Patient name: 20 before, 24 after.
+  - No gain on patient address in letters, date of birth, referral date or requested specialty.
+
+Known gap found in the retest
+  In six letters the patient's address is a line by itself under the "Re:" line. The tuned model
+  returns nothing for it. The training referrals only had bare address lines in letterheads,
+  where the correct answer is nothing, so the model learned to skip them. The untuned model with
+  the long prompt read these six. Fixing this means adding that layout to the training generator;
+  the fix would then have been chosen by looking at these 25 referrals, so they would no longer
+  be an untouched test of it.
+
+Follow-up: address rule added (same day)
+  The gap above was closed with a rule instead of retraining. In a letter, a line directly under
+  the "RE: <patient>" line that is a complete street address (number, street, suburb, state,
+  postcode) is now read as the patient's address (referral_bot\source_layout.py, RE_LINE_ADDRESS;
+  tests in tests\test_letter_subject_address.py).
+
+                                   Right  Wrong  Blank  Accuracy               Precision
+  Rules only, with the rule          204      0     38  84.3% (79.2 to 88.3)   100.0%
+  Tuned 8-bit, with the rule         221      0     21  91.3% (87.1 to 94.3)   100.0%
+
+  Against the tuned 8-bit run before the rule: 6 gained (the six letter addresses), 0 lost.
+  Patient address is now 25 of 25. Still blank: referral date 8, date of birth 6,
+  requested specialty 6, patient name 1.
+  This rule was written after looking at these six letters, so the 6 gained details are not
+  an independent test of it. The unit tests use a different, made-up letter.
+  Files: rules-only-with-address-rule.json, tuned-q8-with-address-rule.json
+
+How the model was trained
+  Base: Qwen/Qwen3-1.7B, 16-bit, no quantisation. Plain LoRA, rank 16, alpha 32, all linear layers,
+  17.4 million trainable numbers. Learning rate 1e-4, warmup then cosine decay, 2 passes, one
+  example at a time with updates every 8. RTX 4070 Laptop 8 GB. Training time 137 minutes, plus
+  about 28 minutes of validation checks.
+  Data: 2,482 training and 241 validation requests captured from the app's own request code on
+  2,000 generated fictional referrals (evaluation\small_model_data.py). The 25 test referrals and
+  their answer key were not read or used for training or for choosing the checkpoint.
+  Validation on 80 generated requests (exact field, text and line; no format enforcement):
+      before training   precision 19.6%   recall 12.9%   20 invalid answers
+      step 156          precision 85.9%   recall 88.2%
+      step 312          precision 96.9%   recall 91.8%
+      step 468          precision 97.2%   recall 94.0%
+      step 622 (used)   precision 97.6%   recall 94.2%    0 invalid answers
+  Those requests come from the same generator as the training data, so they are easier than
+  the 25 test referrals.
+
+Limits
+  - 242 details, of which the model can change at most 44. Differences of a few details are noise;
+    the intervals above overlap for every pair of model runs.
+  - The rules were written while looking at these 25 files, so the rules-only share of every score
+    is optimistic. The model comparisons are like for like.
+  - Every model run here used the short prompt except the one marked long. The tuned model was
+    trained on the short prompt and must be run with REFERRAL_PROMPT=short and REFERRAL_THINKING=0.
+  - All documents are synthetic. Nothing here shows accuracy on real referrals, scans or handwriting.
+  - The app's default model and launcher were not changed.
+
+Files
+  rules-only.json, untuned-long-prompt.json, untuned-short-prompt.json,
+  tuned-q8-short-prompt.json, tuned-q4-short-prompt.json      per-detail results
+  work\small-1.7b\run-1\                                       training log, checkpoints, selection
+  work\small-1.7b\clearleaf-1.7b-Q8_0.gguf, -F16.gguf          exported model files
+
+To reproduce a score
+  set REFERRAL_PROMPT=short
+  .venv\Scripts\python.exe scripts\score_text_referrals.py --engine ollama --model clearleaf-qwen3-1.7b:q8 --output NEW.json
+  .venv\Scripts\python.exe scripts\score_text_referrals.py --report NEW.json --rules rules-only.json
+  .venv\Scripts\python.exe scripts\score_text_referrals.py --compare A.json B.json

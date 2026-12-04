@@ -56,7 +56,7 @@ def test_report_boilerplate_and_facility_header_cannot_become_patient_facts():
     assert next(f['value'] for f in extraction.document_details['facts'] if f['key']=='facility_address')=='44 Fictional Road, Example NSW 2515'
     assert next(f['value'] for f in extraction.document_details['facts'] if f['key']=='reference_identifier')=='REF-07'
     assert next(f['value'] for f in extraction.document_details['facts'] if f['key']=='reporting_role')=='Senior Speech Pathologist'
-    from referral_bot.extraction import Ollama,REFINED_MODEL
-    client=Ollama(REFINED_MODEL)
+    from referral_bot.extraction import Ollama,MODEL
+    client=Ollama(MODEL)
     def unexpected(*args):pytest.fail('Recognized nonpatient header requested a model call')
     client.complete=unexpected;client.extract(doc)

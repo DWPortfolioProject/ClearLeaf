@@ -68,7 +68,7 @@ def test_next_step_decisions_are_recorded(tmp_path):
     assert latest['decision'] == 'request' and latest['recipient'] == 'Dr. Casey Lin' and latest['request'] == 'request text'
     assert queue_status(store.get(case_id)) == 'Waiting on referrer'
     store.record_next_step(case_id, 'continue', ['missing:referral_date'])
-    assert queue_status(store.get(case_id)) == 'Continued · items open'
+    assert queue_status(store.get(case_id)) == 'In progress · items open'
     assert [e['kind'] for e in store.events(case_id)].count('next_step') == 2
 
 
