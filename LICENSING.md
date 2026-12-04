@@ -9,7 +9,7 @@ This is **source-available**, not OSI open source: the [Open Source Definition](
 The noncommercial app license applies only to the project's own material. It does not relicense or remove rights granted by third-party licenses:
 
 - Clear Leaf tuning contributions: CC BY-NC 4.0, to the extent the project owns applicable rights; see `MODEL_TERMS.md` and `MODEL_NONCOMMERCIAL_LICENSE.txt`.
-- Qwen3 upstream material/model license layer: Apache-2.0, preserved in `MODEL_LICENSE.txt`. The original license blob does not override the separate terms on Clear Leaf's tuning contributions.
+- Qwen3 upstream material/model license layer: Apache-2.0, preserved in `QWEN_APACHE-2.0.txt`. The original license blob does not override the separate terms on Clear Leaf's tuning contributions.
 - Python, Ollama, Tesseract, RapidOCR, ONNX Runtime and other dependencies: their respective licenses and notices, preserved in `dependency-notices`, bundled component directories and `THIRD_PARTY_NOTICES.md`.
 
 This package does not promise exclusive control over the upstream model or impose the app's noncommercial condition on independently licensed dependencies. Distributions must preserve the applicable notices.

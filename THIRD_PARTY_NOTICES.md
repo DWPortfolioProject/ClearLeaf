@@ -4,7 +4,7 @@ Original Clear Leaf application code uses PolyForm Noncommercial 1.0.0. Clear Le
 model tuning contributions are offered under CC BY-NC 4.0 to the extent the project
 owns applicable rights; see MODEL_TERMS.md and MODEL_NONCOMMERCIAL_LICENSE.txt.
 
-- Upstream Qwen3-1.7B material retains Apache-2.0 in MODEL_LICENSE.txt and the original
+- Upstream Qwen3-1.7B material retains Apache-2.0 in QWEN_APACHE-2.0.txt and the original
   model license blob. Applicable upstream attribution and rights are preserved.
 - Ollama is installed separately: MIT, dependency-notices/OLLAMA_LICENSE and
   https://github.com/ollama/ollama/blob/main/LICENSE.

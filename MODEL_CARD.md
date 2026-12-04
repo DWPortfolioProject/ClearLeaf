@@ -113,6 +113,6 @@ English only; the test referrals use Australian-style layouts, addresses and dat
 Clear Leaf tuning contributions are offered under CC BY-NC 4.0 to the extent the
 project owns applicable rights; see [MODEL_TERMS.md](MODEL_TERMS.md) and
 [MODEL_NONCOMMERCIAL_LICENSE.txt](MODEL_NONCOMMERCIAL_LICENSE.txt).
-Upstream Qwen material retains Apache-2.0 in [MODEL_LICENSE.txt](MODEL_LICENSE.txt).
+Upstream Qwen material retains Apache-2.0 in [QWEN_APACHE-2.0.txt](QWEN_APACHE-2.0.txt).
 The app separately uses PolyForm Noncommercial in LICENSE. Upstream rights and
 notices remain intact.

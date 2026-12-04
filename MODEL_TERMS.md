@@ -15,7 +15,7 @@ Final weight SHA-256:
 The model weights are unchanged by this licensing notice.
 
 **Upstream Qwen material retains Apache License 2.0.** Its license and attribution
-are preserved in MODEL_LICENSE.txt and the original model license blob. These noncommercial terms do not withdraw rights to the unmodified upstream
+are preserved in QWEN_APACHE-2.0.txt and the original model license blob. These noncommercial terms do not withdraw rights to the unmodified upstream
 model, third-party material, public-domain elements or statutory exceptions.
 Redistributions must preserve applicable upstream notices as well as the terms
 and attribution for Clear Leaf's tuning contributions.
