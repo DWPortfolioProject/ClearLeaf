@@ -36,7 +36,9 @@ The limits of that test are listed below and in [MODEL_CARD.md](MODEL_CARD.md).
 Plan for **10 GB free storage**, plus referral documents and backups. This and
 **16 GB RAM are planning estimates; neither has been validated.** A graphics card
 is optional. The model fits fully on an 8 GB card (measured on an RTX 4070 Laptop).
-CPU-only speed and minimum hardware have not been measured.
+CPU only, with no graphics card: 136.6 seconds for 25 referrals on an Intel
+i9-14900HX, with Ollama using 3.5 GB (see [MODEL_CARD.md](MODEL_CARD.md)).
+A computer with 8 GB of RAM in total has not been tested.
 
 Setup downloads the finished model once from Hugging Face and verifies it.
 After setup, Clear Leaf processes documents locally without a paid model API.

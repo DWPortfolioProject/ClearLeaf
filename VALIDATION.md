@@ -64,6 +64,9 @@ been tested on a separate clean PC.
 
 No separate clean physical PC or minimum-spec machine was tested. The 10 GB disk
 and 16 GB RAM suggestions are planning estimates; neither has been validated.
-Minimum RAM and CPU-only processing speed have not been measured.
+CPU only, with no graphics card, was measured on one computer (Intel i9-14900HX,
+32 GB RAM): 136.6 seconds for 25 referrals, with Ollama using 3.5 GB; see
+[MODEL_CARD.md](MODEL_CARD.md). A computer with 8 GB of RAM in total and any other
+processor have not been measured.
 Installation/model-identity checks do not establish clinical accuracy or staff-time
 savings.

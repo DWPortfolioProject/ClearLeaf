@@ -17,7 +17,9 @@
   Ollama model store, without retaining an extra downloaded model copy.
 - **10 GB disk and 16 GB RAM are planning estimates; neither has been validated.**
   A graphics card is optional; the model fits fully on an RTX 4070 Laptop GPU with
-  8 GB VRAM (measured). CPU-only processing speed and minimum CPU requirements
+  8 GB VRAM (measured). CPU only was measured on one computer
+  (Intel i9-14900HX, 32 GB RAM): 136.6 seconds for 25 referrals, with Ollama
+  using 3.5 GB. A computer with 8 GB of RAM in total and any other processor
   have not been measured.
 - Internet for package installation and the finished-model download. There is no
   paid model API or training requirement.

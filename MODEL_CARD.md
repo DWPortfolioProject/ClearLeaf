@@ -73,6 +73,23 @@ and [the test record](research/qwen3-1.7b-test-record.txt).
 - The scores are for the whole pipeline (rules, model, checks), not for the model
   on its own.
 
+### CPU-only runs, 4 December 2026
+
+Same test: 25 fictional text referrals, 242 details. Ollama 0.17.1 was started with the graphics card hidden; it reported 0% of the model on the card and used 8 processor threads. Computer: Intel Core i9-14900HX, 32 GB RAM, Windows 11.
+
+| Run | Seconds for all 25 | Right | Wrong | Blank | Precision | Recall | Peak Ollama memory |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Graphics card (RTX 4070 Laptop, 8 GB) | 26.0 | 221 | 0 | 21 | 100% | 91.3% | not measured |
+| CPU only | 136.6 | 221 | 0 | 21 | 100% | 91.3% | 3.5 GB |
+| CPU only, Ollama limited to 4 GB | 138.1 | 222 | 0 | 20 | 100% | 91.7% | 3.5 GB |
+
+Peak Ollama memory is the most memory the model process reserved. The 4 GB limit was a cap on the memory Ollama could reserve, not on the computer's RAM. The one detail that differs between the two CPU runs is the referral date in file 17.
+
+Not measured: a computer with 8 GB of RAM in total, and any other processor.
+
+The saved score files are `research/cpu-only-no-cap.json` and
+`research/cpu-only-ollama-capped-4gb.json`.
+
 ## Model file and runtime
 
 Setup downloads the tuned model from
