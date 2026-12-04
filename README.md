@@ -5,6 +5,20 @@ then uses a small fine-tuned Qwen3 1.7B model only for the lines the rules could
 not read. It checks administrative completeness and prepares editable summaries
 for staff review. All bundled examples are fictional.
 
+## The point of this project
+
+**A very small model can help with a big job, if the job is cut down to fit it.**
+
+Reading a whole referral is a big task. Clear Leaf does not hand that task to the
+model. Written rules do most of the reading, the model is shown only the few
+lines the rules could not read, and every value it returns is checked against
+the line it came from. That leaves the model a narrow copying task, which a
+1.7-billion-parameter model that fits in 1.83 GB can be tuned to do.
+
+On the project's test (25 fictional referrals, 242 details) the rules alone got
+204 right. Adding the small tuned model took that to 221 right with 0 wrong.
+The limits of that test are listed below and in [MODEL_CARD.md](MODEL_CARD.md).
+
 **Start with [INSTALL.md](INSTALL.md). Windows x64 is the supported setup path.**
 
 1. Download this repository using **Code → Download ZIP**, then extract it to a writable folder.
