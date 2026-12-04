@@ -25,14 +25,14 @@ it equals the 8B.
 ## Results — 3 December 2026
 
 One test: 25 fictional text referrals, 242 details (10 per referral where
-present), run through the app's own pipeline. Ranges are 95% Wilson intervals.
+present), run through the app's own pipeline. Precision is the share of filled-in values that were right. Recall is the share of all 242 details the app got right.
 
-| Run | Right | Wrong | Blank | Accuracy |
-|---|---:|---:|---:|---|
-| Rules only, no model | 204 | 0 | 38 | 84.3% (79.2 to 88.3) |
-| Rules + tuned model (the app's default) | 221 | 0 | 21 | 91.3% (87.1 to 94.3) |
+| Run | Right | Wrong | Blank | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules only, no model | 204 | 0 | 38 | 100% | 84.3% |
+| Rules + tuned model (the app's default) | 221 | 0 | 21 | 100% | 91.3% |
 
-Accuracy is right of all 242. A blank is a detail the app left empty for staff
+A blank is a detail the app left empty for staff
 to fill. Still blank in the default run: referral date 8, date of birth 6,
 requested specialty 6, patient name 1. All 25 referrals were processed in about
 26 seconds in total on an RTX 4070 Laptop (8 GB), with the model fully on the card.
@@ -63,7 +63,7 @@ and [the test record](research/qwen3-1.7b-test-record.txt).
 - All documents are synthetic. Nothing here shows accuracy on real referrals.
 - These are text files. Scanned PDFs, images and handwriting were not part of
   this test, so OCR quality is not measured here.
-- 242 details is a small test. The ranges for the model runs overlap; differences
+- 242 details is a small test. Differences
   of a few details are noise.
 - The rules, including the address rule, were written while looking at these 25
   referrals, so the rules' share of every score is optimistic. The 25 referrals

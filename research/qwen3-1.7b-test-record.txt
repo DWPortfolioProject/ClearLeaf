@@ -7,16 +7,16 @@ What was run
   compared with ANSWER KEY.json on the same 10 details per referral as the earlier rule checks
   (242 details). Scored by scripts\score_text_referrals.py. Thinking off for every model run.
 
-Results (ranges are 95% Wilson intervals)
+Results
 
-                                   Right  Wrong  Blank  Accuracy               Precision  Seconds  Download
-  Rules only                         198      0     44  81.8% (76.5 to 86.2)   100.0%        1      none
-  Untuned qwen3:1.7b, long prompt    210      1     31  86.8% (81.9 to 90.5)    99.5%     1496      1.4 GB
-  Untuned qwen3:1.7b, short prompt   206      2     34  85.1% (80.1 to 89.1)    99.0%       37      1.4 GB
-  Tuned, 8-bit (clearleaf...:q8)     215      0     27  88.8% (84.3 to 92.2)   100.0%       38      1.8 GB
-  Tuned, 4-bit (clearleaf...:q4)     214      1     27  88.4% (83.8 to 91.9)    99.5%       23      1.1 GB
+                                   Right  Wrong  Blank  Recall   Precision  Seconds  Download
+  Rules only                         198      0     44  81.8%   100.0%        1      none
+  Untuned qwen3:1.7b, long prompt    210      1     31  86.8%    99.5%     1496      1.4 GB
+  Untuned qwen3:1.7b, short prompt   206      2     34  85.1%    99.0%       37      1.4 GB
+  Tuned, 8-bit (clearleaf...:q8)     215      0     27  88.8%   100.0%       38      1.8 GB
+  Tuned, 4-bit (clearleaf...:q4)     214      1     27  88.4%    99.5%       23      1.1 GB
 
-  Accuracy = right of all 242. Precision = right of the values shown. The long-prompt time was
+  Recall = right of all 242. Precision = right of the values shown. The long-prompt time was
   inflated by another job using the graphics card for part of the run. The 8-bit time includes
   loading the model, so the two tuned times are not a speed comparison.
 
@@ -48,9 +48,9 @@ Follow-up: address rule added (same day)
   postcode) is now read as the patient's address (referral_bot\source_layout.py, RE_LINE_ADDRESS;
   tests in tests\test_letter_subject_address.py).
 
-                                   Right  Wrong  Blank  Accuracy               Precision
-  Rules only, with the rule          204      0     38  84.3% (79.2 to 88.3)   100.0%
-  Tuned 8-bit, with the rule         221      0     21  91.3% (87.1 to 94.3)   100.0%
+                                   Right  Wrong  Blank  Recall   Precision
+  Rules only, with the rule          204      0     38  84.3%   100.0%
+  Tuned 8-bit, with the rule         221      0     21  91.3%   100.0%
 
   Against the tuned 8-bit run before the rule: 6 gained (the six letter addresses), 0 lost.
   Patient address is now 25 of 25. Still blank: referral date 8, date of birth 6,

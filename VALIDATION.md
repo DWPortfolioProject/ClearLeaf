@@ -43,12 +43,12 @@ availability of the download.
 
 ## Latest app results — December 3, 2026
 
-25 fictional text referrals, 242 details, run through the app's own pipeline.
+25 fictional text referrals, 242 details, run through the app's own pipeline. Precision is the share of filled-in values that were right. Recall is the share of all 242 details the app got right.
 
-| Run | Right | Wrong | Blank | Accuracy (95% range) |
-|---|---:|---:|---:|---|
-| Rules only, no model | 204 | 0 | 38 | 84.3% (79.2 to 88.3) |
-| Rules + tuned model (the default) | 221 | 0 | 21 | 91.3% (87.1 to 94.3) |
+| Run | Right | Wrong | Blank | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules only, no model | 204 | 0 | 38 | 100% | 84.3% |
+| Rules + tuned model (the default) | 221 | 0 | 21 | 100% | 91.3% |
 
 These are development results on text files. The rules were written while looking
 at these referrals. Scanned documents were not part of this test.

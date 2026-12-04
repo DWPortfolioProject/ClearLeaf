@@ -59,12 +59,12 @@ the reading, a 1.83 GB model is enough. See
 
 ## Latest measured results
 
-One test: 25 fictional text referrals, 242 details, run through the app.
+One test: 25 fictional text referrals, 242 details, run through the app. Precision is the share of filled-in values that were right. Recall is the share of all 242 details the app got right.
 
-| Run | Right | Wrong | Blank | Accuracy (95% range) |
-|---|---:|---:|---:|---|
-| Rules only, no model | 204 | 0 | 38 | 84.3% (79.2 to 88.3) |
-| Rules + tuned model (the default) | 221 | 0 | 21 | 91.3% (87.1 to 94.3) |
+| Run | Right | Wrong | Blank | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules only, no model | 204 | 0 | 38 | 100% | 84.3% |
+| Rules + tuned model (the default) | 221 | 0 | 21 | 100% | 91.3% |
 
 The rules were written while looking at these 25 referrals, so the rules' share
 of each score is optimistic. 242 details is a small test. These are text files;

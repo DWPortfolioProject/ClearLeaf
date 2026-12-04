@@ -39,17 +39,17 @@ task is what a small model can be trained to do well.
 
 Same test for every row: the 25 fictional text referrals in
 `Synthetic Referrals\08 - New test referrals (text)`, 242 details, run through the app's own pipeline
-and scored by `scripts\score_text_referrals.py`. Ranges are 95% Wilson intervals.
+and scored by `scripts\score_text_referrals.py`. Precision is the share of filled-in values that were right. Recall is the share of all 242 details the app got right.
 
-| Run                                      | Right | Wrong | Blank | Accuracy              | Seconds for all 25 |
-|------------------------------------------|-------|-------|-------|-----------------------|--------------------|
-| Rules only                               | 198   | 0     | 44    | 81.8% (76.5 to 86.2)  | 1                  |
-| Untuned 1.7B, long prompt                | 210   | 1     | 31    | 86.8% (81.9 to 90.5)  | 1,496              |
-| Untuned 1.7B, short prompt               | 206   | 2     | 34    | 85.1% (80.1 to 89.1)  | 37                 |
-| Tuned 1.7B, 8-bit                        | 215   | 0     | 27    | 88.8% (84.3 to 92.2)  | 38                 |
-| Tuned 1.7B, 4-bit                        | 214   | 1     | 27    | 88.4% (83.8 to 91.9)  | 23                 |
-| Rules only, with the letter-address rule | 204   | 0     | 38    | 84.3% (79.2 to 88.3)  | 1                  |
-| **Tuned 1.7B, 8-bit, with that rule (the app today)** | **221** | **0** | **21** | **91.3% (87.1 to 94.3)** | **25** |
+| Run | Right | Wrong | Blank | Precision | Recall | Seconds for all 25 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules only | 198 | 0 | 44 | 100% | 81.8% | 1 |
+| Untuned 1.7B, long prompt | 210 | 1 | 31 | 99.5% | 86.8% | 1,496 |
+| Untuned 1.7B, short prompt | 206 | 2 | 34 | 99.0% | 85.1% | 37 |
+| Tuned 1.7B, 8-bit | 215 | 0 | 27 | 100% | 88.8% | 38 |
+| Tuned 1.7B, 4-bit | 214 | 1 | 27 | 99.5% | 88.4% | 23 |
+| Rules only, with the letter-address rule | 204 | 0 | 38 | 100% | 84.3% | 1 |
+| **Tuned 1.7B, 8-bit, with that rule (the app today)** | **221** | **0** | **21** | **100%** | **91.3%** | **25** |
 
 The long-prompt time was inflated by another job using the graphics card during part of that run.
 

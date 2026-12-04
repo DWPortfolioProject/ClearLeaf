@@ -48,17 +48,17 @@ More rules also make the app safer and cheaper to run:
 ## What was measured
 
 Same test for every row: 25 fictional text referrals, 242 details, run through
-the app's own pipeline. Ranges are 95% Wilson intervals.
+the app's own pipeline. Precision is the share of filled-in values that were right. Recall is the share of all 242 details the app got right.
 
-| Run                                      | Right | Wrong | Blank | Accuracy             |
-|------------------------------------------|------:|------:|------:|----------------------|
-| Rules only                               | 198   | 0     | 44    | 81.8% (76.5 to 86.2) |
-| Rules + untuned 1.7B, long prompt        | 210   | 1     | 31    | 86.8% (81.9 to 90.5) |
-| Rules + untuned 1.7B, short prompt       | 206   | 2     | 34    | 85.1% (80.1 to 89.1) |
-| Rules + tuned 1.7B, 8-bit                | 215   | 0     | 27    | 88.8% (84.3 to 92.2) |
-| Rules + tuned 1.7B, 4-bit                | 214   | 1     | 27    | 88.4% (83.8 to 91.9) |
-| Rules only, with the letter-address rule | 204   | 0     | 38    | 84.3% (79.2 to 88.3) |
-| **Rules + tuned 1.7B, 8-bit, with that rule (the app today)** | **221** | **0** | **21** | **91.3% (87.1 to 94.3)** |
+| Run | Right | Wrong | Blank | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rules only | 198 | 0 | 44 | 100% | 81.8% |
+| Rules + untuned 1.7B, long prompt | 210 | 1 | 31 | 99.5% | 86.8% |
+| Rules + untuned 1.7B, short prompt | 206 | 2 | 34 | 99.0% | 85.1% |
+| Rules + tuned 1.7B, 8-bit | 215 | 0 | 27 | 100% | 88.8% |
+| Rules + tuned 1.7B, 4-bit | 214 | 1 | 27 | 99.5% | 88.4% |
+| Rules only, with the letter-address rule | 204 | 0 | 38 | 100% | 84.3% |
+| **Rules + tuned 1.7B, 8-bit, with that rule (the app today)** | **221** | **0** | **21** | **100%** | **91.3%** |
 
 ### Without tuning
 
@@ -119,7 +119,7 @@ expectation, not a result.
   on this test, not that it equals the 8B.
 - All documents are synthetic. Nothing here shows accuracy on real referrals,
   scans or handwriting.
-- 242 details is a small test. The ranges for the model runs overlap; differences
+- 242 details is a small test. Differences
   of a few details are noise.
 - The rules, including the letter-address rule, were written while looking at
   these 25 referrals, so the rules' share of every score is optimistic.
